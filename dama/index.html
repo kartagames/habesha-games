@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <meta name="theme-color" content="#1E5E48">
-<script>function FBMAIL(app,am){var sub=(am?"አስተያየት":"Feedback")+(app?" · "+app:"")+" · Habesha Card Games";var body=am?"ጨዋታ፦ "+app+"\n\nመልዕክትዎ፦\n\n\n— የመተግበሪያው ቋንቋ፦ አማርኛ":"Game: "+app+"\n\nYour message:\n\n\n— App language: English";return "mailto:kartagames@protonmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}</script>
+<script>function FBMAIL(app,am){var sub=(am?"አስተያየት":"Feedback")+(app?" · "+app:"")+" · Habesha Card Games";var body=am?"ጨዋታ፦ "+app+"\n\nመልዕክትዎ፦\n\n\n— የመተግበሪያው ቋንቋ፦ አማርኛ":"Game: "+app+"\n\nYour message:\n\n\n— App language: English";return "mailto:kartagames@habeshacardgames.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}</script>
 <script>window.APPCFG={store:true,cpuOnly:true,defG:["m","m","m"],soon:["latlat"]}</script>
 <script src="../analytics-config.js"></script>
 <script src="../telemetry.js"></script>
@@ -334,6 +334,7 @@ html[lang="am"] .label{text-transform:none;letter-spacing:0}
 
   <!-- HOME -->
   <section class="view" id="v-home">
+  <div id="installSlot"></div>
     <div class="bar">
       <div>
         <div class="muted" id="greet"></div>
@@ -1464,6 +1465,8 @@ function dmRenderStyleChoices(){const st=dmStyle();
  $("dmCapDL").textContent=T[lang].dmBottom(bottom);$("dmCapLL").textContent=T[lang].dmTop(top);
  document.querySelectorAll("#dmPieces button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===st.pieces)))}
 function renderDmSetup(){
+ if((window.APPCFG||{}).cpuOnly){dmSetup.mode="cpu";const tb=document.querySelector('#dmMode button[data-m="two"]');tb.disabled=true;tb.classList.add("soonbtn");tb.textContent=t("dmTwo")+" · "+(lang==="am"?"በቅርብ ቀን":"soon");
+  let n=$("dmSoon");if(!n){n=document.createElement("div");n.id="dmSoon";n.className="muted";$("dmMode").after(n)}n.textContent=lang==="am"?"ከኮምፒውተሩ ጋር አንድ ለአንድ ይጫወታሉ። ሁለት ተጫዋቾች በቅርብ ቀን ይመጣል።":"You play 1-on-1 against the computer. Two players is coming soon."}
  document.querySelectorAll("#dmMode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===dmSetup.mode)));
  document.querySelectorAll("#dmLevel button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===dmSetup.level)));
  document.querySelectorAll("#dmMatch button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.k===(dmSetup.match||0))));
@@ -1535,5 +1538,68 @@ start();
 })();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})}</script>
+<script>/* "Add to your home screen" — one tap where the browser allows it (Chrome, Edge, Samsung Internet on Android and computers),
+   a short picture guide on iPhone/iPad (Apple allows no one-tap install) and on Mac Safari (File → Add to Dock).
+   Shows only inside an element with id="installSlot", never once the games are installed, and "Not now" hides it for 14 days. */
+(function(){
+ var LATER="games.installLater",dp=null,guideOpen=false;
+ var ua=navigator.userAgent||"",touchMac=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+ var ios=/iPad|iPhone|iPod/.test(ua)||touchMac;
+ var macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR/.test(ua);
+ function standalone(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}catch(e){return false}}
+ function later(){try{return Date.now()-(+localStorage.getItem(LATER)||0)<14*864e5}catch(e){return false}}
+ function lang(){return (document.documentElement.lang||"en").indexOf("am")===0?"am":"en"}
+ var T={
+  en:{t:"Add the games to your home screen",s:"Open them with one tap, like an app. They work without internet too.",b:"Add to home screen",n:"Not now",
+      g:"Add to your home screen",i1:"Tap the Share button",i1b:"the square with an arrow, at the bottom of the screen on iPhone (top right on iPad)",
+      i2:"Scroll down and tap “Add to Home Screen”",i3:"Tap “Add”. The games appear on your home screen.",
+      m1:"In Safari's menu bar, choose File → Add to Dock",m2:"Click “Add”. The games open from your Dock like an app.",c:"Got it"},
+  am:{t:"ጨዋታዎቹን በስልክዎ መነሻ ገጽ ላይ ያስቀምጡ",s:"እንደ መተግበሪያ በአንድ ንክኪ ይከፈታሉ። ያለ ኢንተርኔትም ይሠራሉ።",b:"መነሻ ገጽ ላይ አስቀምጥ",n:"አሁን አይደለም",
+      g:"በመነሻ ገጽዎ ላይ ያስቀምጡ",i1:"«አጋራ» (Share) የሚለውን ቁልፍ ይንኩ",i1b:"ቀስት ያለበት ካሬ፤ በአይፎን ከታች፣ በአይፓድ ከላይ በቀኝ በኩል",
+      i2:"ወደ ታች ሄደው «Add to Home Screen» ይንኩ",i3:"«Add» ይንኩ። ጨዋታዎቹ በመነሻ ገጽዎ ላይ ይታያሉ።",
+      m1:"በሳፋሪ ምናሌ ላይ File → Add to Dock ይምረጡ",m2:"«Add» ይጫኑ። ጨዋታዎቹ ከዶክ እንደ መተግበሪያ ይከፈታሉ።",c:"ገባኝ"}};
+ var SHARE='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11v9h12v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+ var css='.inst{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-radius:18px;border:3px solid #C2902A;background:var(--surface,#FFFDF7);color:var(--ink,#1C2924);margin:4px 0 12px}'+
+  '.inst img{width:56px;height:56px;border-radius:14px;flex:none}.inst .tx{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0}.inst .tx b{font-size:1.1rem}.inst .tx span{color:var(--muted,#58655F)}'+
+  '.inst .bt{display:flex;gap:8px;flex-wrap:wrap}.inst button,.instg button{min-height:52px;padding:8px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:2px solid #1E5E48}'+
+  '.inst .go,.instg .go{background:#1E5E48;color:#fff}.inst .no{background:transparent;color:inherit;border-color:var(--line,#DCCFB4)}'+
+  '.inst button:focus-visible,.instg button:focus-visible{outline:3px solid #C2902A;outline-offset:3px}'+
+  '.instg{position:fixed;inset:0;z-index:90;background:rgba(10,20,16,.6);display:grid;grid-template-columns:minmax(0,520px);justify-content:center;align-items:center;padding:16px}'+
+  '.instg .bx{background:var(--surface,#FFFDF7);color:var(--ink,#1C2924);border:3px solid #C2902A;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}'+
+  '.instg h2{margin:0;font-size:1.4rem}.instg ol{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:12px}'+
+  '.instg li{display:flex;gap:12px;align-items:flex-start}.instg li .n{flex:none;width:34px;height:34px;border-radius:50%;background:#1E5E48;color:#fff;display:grid;place-items:center;font-weight:700}'+
+  '.instg li small{display:block;color:var(--muted,#58655F)}';
+ function addCss(){if(document.getElementById("instCss"))return;var s=document.createElement("style");s.id="instCss";s.textContent=css;document.head.appendChild(s)}
+ function icon(){var l=document.querySelector('link[rel="apple-touch-icon"],link[rel="icon"]');return l?l.getAttribute("href"):""}
+ function canShow(){return !standalone()&&!later()&&!!(dp||ios||macSafari)}
+ function render(){var slot=document.getElementById("installSlot");if(!slot)return;slot.innerHTML="";if(!canShow())return;addCss();var t=T[lang()];
+  var box=document.createElement("div");box.className="inst";box.setAttribute("role","region");box.setAttribute("aria-label",t.t);
+  var ic=icon();if(ic){var im=document.createElement("img");im.src=ic;im.alt="";box.appendChild(im)}
+  var tx=document.createElement("div");tx.className="tx";var b1=document.createElement("b");b1.textContent=t.t;var s1=document.createElement("span");s1.textContent=t.s;tx.appendChild(b1);tx.appendChild(s1);box.appendChild(tx);
+  var bt=document.createElement("div");bt.className="bt";var go=document.createElement("button");go.type="button";go.className="go";go.textContent="⬇ "+t.b;go.onclick=install;
+  var no=document.createElement("button");no.type="button";no.className="no";no.textContent=t.n;no.onclick=function(){try{localStorage.setItem(LATER,String(Date.now()))}catch(e){}render()};
+  bt.appendChild(go);bt.appendChild(no);box.appendChild(bt);slot.appendChild(box)}
+ function install(){if(dp){var e=dp;e.prompt();(e.userChoice||Promise.resolve({})).then(function(r){if(r&&r.outcome==="accepted")dp=null;render()});return}guide()}
+ function guide(){addCss();guideOpen=true;var old=document.getElementById("instGuide");if(old)old.remove();var t=T[lang()];
+  var g=document.createElement("div");g.className="instg";g.id="instGuide";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
+  var steps=ios?[[t.i1+" "+SHARE,t.i1b],[t.i2,""],[t.i3,""]]:[[t.m1,""],[t.m2,""]];
+  g.innerHTML='<div class="bx"><h2></h2><ol></ol><div><button type="button" class="go"></button></div></div>';
+  g.querySelector("h2").textContent=t.g;var ol=g.querySelector("ol");
+  steps.forEach(function(s,i){var li=document.createElement("li");li.innerHTML='<span class="n">'+(i+1)+'</span><span><span class="m"></span><small></small></span>';
+   var m=li.querySelector(".m");if(s[0].indexOf("<svg")>=0){var parts=s[0].split(SHARE);m.textContent=parts[0];m.insertAdjacentHTML("beforeend",SHARE)}else m.textContent=s[0];
+   li.querySelector("small").textContent=s[1];ol.appendChild(li)});
+  var c=g.querySelector("button");c.textContent=t.c;c.onclick=close;g.addEventListener("click",function(e){if(e.target===g)close()});
+  document.body.appendChild(g);c.focus()}
+ function close(){guideOpen=false;var g=document.getElementById("instGuide");if(g)g.remove()}
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&guideOpen)close()});
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;render()});
+ window.addEventListener("appinstalled",function(){dp=null;render()});
+ new MutationObserver(function(){render();if(guideOpen)guide()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render();
+ window.gamesInstall={render:render,guide:guide};
+})();
+</script>
+<style>.bar .ig-lang{margin-left:auto}.bar .ig-lang+.ig-lang{display:none}.seg button.soonbtn{opacity:.5;font-size:.85em}</style>
+<script>(function(){var lb=document.getElementById("langBtn");if(!lb)return;document.querySelectorAll("[data-home]").forEach(function(h){var bar=h.parentNode;if(!bar||bar.querySelector(".ig-lang"))return;var b=document.createElement("button");b.type="button";b.className="lang ig-lang";b.setAttribute("data-t","langBtn");b.textContent=lb.textContent;b.onclick=function(){lb.click()};bar.appendChild(b)})})();</script>
 </body>
 </html>

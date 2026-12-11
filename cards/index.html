@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <meta name="theme-color" content="#1E5E48">
-<script>function FBMAIL(app,am){var sub=(am?"አስተያየት":"Feedback")+(app?" · "+app:"")+" · Habesha Card Games";var body=am?"ጨዋታ፦ "+app+"\n\nመልዕክትዎ፦\n\n\n— የመተግበሪያው ቋንቋ፦ አማርኛ":"Game: "+app+"\n\nYour message:\n\n\n— App language: English";return "mailto:kartagames@protonmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}</script>
+<script>function FBMAIL(app,am){var sub=(am?"አስተያየት":"Feedback")+(app?" · "+app:"")+" · Habesha Card Games";var body=am?"ጨዋታ፦ "+app+"\n\nመልዕክትዎ፦\n\n\n— የመተግበሪያው ቋንቋ፦ አማርኛ":"Game: "+app+"\n\nYour message:\n\n\n— App language: English";return "mailto:kartagames@habeshacardgames.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}</script>
 <script>window.APPCFG={store:true,cpuOnly:true,defG:["m","m","m"],soon:["latlat"]}</script>
 <script src="../analytics-config.js"></script>
 <script src="../telemetry.js"></script>
@@ -154,6 +154,13 @@ button.card{cursor:pointer}
 [data-cloth="brown"]{--f1:#86593a;--f2:#6b452b;--f3:#4a2f1d}[data-cloth="gray"]{--f1:#596166;--f2:#444a4e;--f3:#2c3033}
 [data-cloth="purple"]{--f1:#68437f;--f2:#523466;--f3:#382347}[data-cloth="black"]{--f1:#333;--f2:#222;--f3:#111}
 .cloths{display:flex;flex-wrap:wrap;gap:10px}
+#plays{position:fixed;inset:0;z-index:60;background:rgba(10,20,16,.6);display:grid;grid-template-columns:minmax(0,720px);justify-content:center;align-items:center;padding:16px;overflow:auto}
+#plays .pbox{background:var(--surface);border:3px solid var(--gold);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+#plays .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#plays h2{margin:0}
+#plays .pwrap{max-height:52vh;overflow:auto;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:6px 10px}
+.plist{margin:0;padding-left:2.2em;display:flex;flex-direction:column}.plist li{padding:7px 2px;border-bottom:1px solid var(--line);line-height:1.4}
+.plist li:last-child{border-bottom:none}.plist li.sub{list-style:none;margin-left:-1.4em;padding-left:1.4em;color:var(--muted);border-bottom:none;padding-top:0}
+@media (max-width:560px){#plays{padding:8px}#plays .pbox{padding:14px}#plays .pwrap{max-height:58vh}}
 .matchwin{font-weight:700;font-size:1.15rem;color:var(--green);margin:6px 0}
 .cpuseat{font-weight:700;padding:8px 16px;border-radius:999px;background:var(--green-soft);color:var(--green)}
 .soonnote{margin:6px 0 0;padding:12px 16px;border-radius:14px;border:2px dashed var(--gold);background:var(--gold-soft)}
@@ -192,7 +199,9 @@ button.meld{color:inherit;font:inherit}
 .mpile .card{--cw:46px}.mpile .nop{width:46px;height:65px;border-radius:6px;border:2px dashed rgba(255,255,255,.4)}
 .mpile b{font-size:1.05rem}.mpile .cnt{font-variant-numeric:tabular-nums;opacity:.9}
 .iwrap{display:flex;flex-direction:column;gap:16px}
-@media (orientation:landscape) and (min-width:900px){.iwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.ring{max-width:none}}
+.coach{position:sticky;bottom:6px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.18);border:3px solid #C2902A;border-left-width:10px;background:var(--surface);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}.coach p{margin:0;font-size:1.12rem;line-height:1.45}.coach .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.coach .red{color:#C62828}
+.tutglow{outline:5px solid #C2902A;outline-offset:4px;animation:tutp 1s ease-in-out infinite alternate}@keyframes tutp{from{outline-color:#C2902A}to{outline-color:rgba(194,144,42,.15)}}@media (prefers-reduced-motion:reduce){.tutglow{animation:none}}
+@media (orientation:landscape) and (min-width:900px){.iwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.ring{max-width:none}.iwrap>.felt{grid-column:1;grid-row:1/span 2}.iwrap>.hand-wrap{grid-column:2;grid-row:2}.coach{grid-column:2;grid-row:1;position:static}}
 .idrawn{display:flex;align-items:center;gap:16px;min-height:60px}#iDrawn .card{--cw:84px}
 /* "coming soon" tile + preview (public site only, while a game is in APPCFG.soon) */
 .game.soon{position:relative;border-color:#c2902a;background:linear-gradient(160deg,var(--surface) 55%,#f3dfa6)}
@@ -300,6 +309,7 @@ button.meld{color:inherit;font:inherit}
 <main class="wrap">
 
 <section class="view" id="v-home">
+  <div id="installSlot"></div>
   <div class="bar">
     <div><div class="muted" id="greet"></div><h1 data-t="app"></h1></div>
     <button class="lang" type="button" id="langBtn"></button>
@@ -352,7 +362,7 @@ button.meld{color:inherit;font:inherit}
     <div class="stack"><b data-t="skinL"></b><div class="skins" id="skins"></div></div>
     <div class="stack"><b data-t="clothL"></b><div class="cloths" id="cloths"></div></div>
     <div class="stack"><b id="rulesLabel"></b><ul class="rules" id="konkerRules"><li data-t="r1"></li><li data-t="r2"></li><li data-t="r3"></li><li data-t="r4"></li><li data-t="r5"></li><li data-t="r6"></li><li data-t="r7"></li></ul><ul class="rules" id="latlatRules"><li data-t="l1"></li><li data-t="l2"></li><li data-t="l3"></li><li data-t="l4"></li><li data-t="l5"></li></ul><ul class="rules" id="injeraRules"><li data-t="i1"></li><li data-t="i2"></li><li data-t="i3"></li><li data-t="i4"></li><li data-t="i5"></li><li data-t="i6"></li><li data-t="i7"></li><li data-t="i8"></li></ul><ul class="rules" id="sekaRules"><li data-t="s1"></li><li data-t="s2"></li><li id="s3"></li><li data-t="s4"></li><li data-t="s5"></li></ul></div>
-    <div class="row"><button class="btn primary" type="button" id="startBtn" data-t="start"></button><button class="btn gold" type="button" id="resumeBtn" data-t="resume"></button></div>
+    <div class="row"><button class="btn primary" type="button" id="startBtn" data-t="start"></button><button class="btn gold" type="button" id="resumeBtn" data-t="resume"></button><button class="btn ghost" type="button" id="tutBtn" data-t="tutBtn"></button></div>
   </div>
 </section>
 
@@ -390,7 +400,7 @@ button.meld{color:inherit;font:inherit}
       <div class="row" style="justify-content:center"><button class="btn primary" type="button" id="againBtn" data-t="again"></button><button class="btn ghost" type="button" id="changeBtn" data-t="change"></button></div>
     </div>
     <div class="muted small" id="howLine"></div>
-    <div class="row"><button class="btn ghost sm" type="button" id="quitBtn"></button></div>
+    <div class="row"><button class="btn ghost sm" type="button" id="playsBtn" data-t="ppBtn"></button><button class="btn ghost sm" type="button" id="quitBtn"></button></div>
   </div>
 </section>
 
@@ -421,8 +431,19 @@ button.meld{color:inherit;font:inherit}
     <div class="muted small" data-t="iHow"></div>
     <div class="row"><button class="btn ghost sm" type="button" id="iQuitBtn"></button></div>
   </div>
+  <div class="coach" id="iCoach" hidden><div class="ch"><b data-t="tutTitle"></b><button class="btn ghost sm" type="button" id="tutSkip" data-t="tutSkip"></button></div><p id="iCoachT" aria-live="polite"></p><div class="row" id="tutBtns"><button class="btn primary" type="button" id="tutNext" data-t="tutNext"></button><button class="btn primary" type="button" id="tutReal" data-t="tutReal"></button><button class="btn gold" type="button" id="tutAgain" data-t="tutAgain"></button></div></div>
   </div>
 </section>
+
+<div id="plays" hidden role="dialog" aria-modal="true" aria-labelledby="playsTitle">
+  <div class="pbox">
+    <div class="phead"><div><h2 id="playsTitle" data-t="ppTitle"></h2><span class="muted small" id="playsSub"></span></div><button class="btn ghost sm" type="button" id="playsClose" data-t="tClose"></button></div>
+    <p class="small" id="playsNote"></p>
+    <div class="pwrap" id="playsWrap" tabindex="0"><ol class="plist" id="playsList"></ol></div>
+    <div class="row"><button class="btn gold" type="button" id="playsReport" data-t="ppReport"></button></div>
+    <p class="muted small" data-t="ppReportHow"></p>
+  </div>
+</div>
 
 <div id="teaser" hidden role="dialog" aria-modal="true" aria-labelledby="tTitle">
   <div class="tbox">
@@ -664,7 +685,7 @@ const T={
   p1Label:"Player 1",p2Label:"Player 2",p3Label:"Guest",nameHint:"Type any name. Leave a box empty to use Player 1, Player 2 or Guest, which switch language with the rest of the app.",
   newGuest:"Start fresh for a new guest",newGuestC:"Tap again to clear the guest's scores",play:"Play →",soon:"Coming soon",home:"← Home",points:"points",scores:"Score collector",seeScores:"See scores →",
   kTitle:"Konker (ኮንከር)",kDesc:"Build 3 Tris and 1 Quatris in your hand. Show 41 to take from the discard pile.",
-  sekaTitle:"Seka (ሴካ)",sekaDesc:"Build 2 Tris and 1 Quatris in your hand. Take from the discard pile any time.",jkL:"Jokers",jkWith:"With jokers",jkWithout:"Without jokers",lvlLs:"Level (strength of the computer and the ace rule)",s1:"One deck for 2 players, two decks for 3 or 4, with or without jokers. Everyone gets 10 cards; the dealer gets 11 and starts by discarding one.",s2:"A Tris (ትሪስ) is 3 cards and a Quatris (ኳትሪስ) is 4: a run in one suit or the same number in different suits. A joker is worth the card it stands for.",s3e:"Easy: ace is 1 in A-2-3 and A-2-3-4, and 11 in Q-K-A and J-Q-K-A.",s3h:"Medium and Hard: ace is low only (A-2-3). Q-K-A does not count.",s4:"Each turn: draw from the pile or take the top discard (no 41 needed), then discard one card. Nothing is laid down during the game.",s5:"Win when your 10 cards make 2 Tris and 1 Quatris after your discard: 20 points. Winning with a joker as the last discard is a Vice: 40 points.",swins:"Seka wins",iwins:"Injera Bewet wins",lwins:"LatLat wins",lrounds:"LatLat rounds",histLWin:"LatLat · won the round",irounds:"Injera Bewet games",histIWin:"Injera Bewet · most cards",tYou:"You",soonAm:"በቅርብ ቀን",soonEn:"Coming soon",soonSt:"Watch the preview →",tClose:"Close",t1:"Pick a secret card. Nobody else sees it.",t2:"The dealer deals: ወጣ, ገባ, ወጣ, ገባ… After the 3rd card the secret card is shown.",t3:"The first card with the same number decides who wins. Play against the computer, or with 3 players.",tSoon:"LatLat is almost ready. Come back soon to play!",lTitle:"LatLat (ላጥላጥ)",lOne:"1 card",lNew:"You against the computer, or 3 players",lDesc:"A race of luck: pick a secret card and watch who catches its number first.",rulesL2:"How LatLat is played",lDealer:"Dealer (Computer)",l1:"One deck, no jokers. Play against the computer, which deals, or with 3 players while the computer deals and referees.",l2:"Each player picks a secret card. Against the computer, the deal goes ወጣ (your side), ገባ (the dealer's side), ወጣ, ገባ…",l3:"After the 3rd card, everyone shows their secret card. Only the number counts, not the suit. The first 3 cards are checked in the order they were dealt.",l4:"Against the computer: the first card with your number wins for the side it lands on, ወጣ for you or ገባ for the dealer.",l5:"With 3 players: your own number on your pile wins. Another player's number on your pile knocks that player out. The last player left wins. A win is worth 10 points.",lSecret:"Secret card",lPickT:n=>`${n}: pick your secret card`,lPickHow:"Tap any face-down card. Only you will see it.",lRemember:"Your secret card. Remember it!",lHideNext:"Hide it and pass on",lStart:"Hide it and start the deal",lUntil:k=>`Dealing… ${k} more until everyone shows their card`,lRace:"Who catches the number first?",lReveal:"Secret cards revealed!",lDealtTo:n=>`A card for ${n}.`,lOut:(o,n)=>`${o} is out: ${n} caught their number.`,lIsOut:"Out",lWins:n=>`${n} {wins|wins}!`,lHow:(c,n)=>`${c} landed on ${n}'s pile.`,lHow2:"The Computer deals by itself. Watch the piles: the first card with a matching number decides the round.",iTitle:"Injera Bewet (እንጀራ በወጥ)",iDesc:"An adding game: draw from the circle and take the cards that match or add up.",rulesI:"How Injera Bewet is played",visitor:"Friend",i1:"One deck for 2 players, two decks for 3 or 4, with jokers. The cards lie face down in a circle (the እንጀራ); 4 cards go face up in the middle (the ወጥ). A joker never goes in the ወጥ.",i2:"On your turn, tap any face-down card. It takes every ወጥ card with the same number, and every group of cards that adds up to it (A=1, J=11, Q=12, K=13).",i3:"መግፍ: it also takes the top of any other player's pile (መደብ) with the same number, along with the cards that top card won. Tap their መደብ, then ግፈፍ.",i4:"If you take anything, your card goes on top of your መደብ with the winnings under it, and you draw again. If it takes nothing, it goes into the ወጥ and the turn passes.",i5:"A joker takes the whole ወጥ. If another player's መደብ has a joker on top, a joker takes their whole pile.",i6:"Whoever draws the last face-down card takes everything left in the ወጥ.",i7:"When the circle is empty, the most cards wins: 20 points. With 3 or 4 players, everyone is a person and the computer is the referee.",iTake:"Take",rateQ:"Did you enjoy this game?",rateThanks:"Thank you!",iGrabB:"Grab (ግፈፍ)",ieUseGrab:"To take another player's መደብ top, tap ግፈፍ.",ieGrabPick:"Tap the መደብ you want to take from, then tap ግፈፍ.",iGrabbedYou:w=>`መግፍ! You took ${w}'s top stack. Take anything else your card matches.`,iGrabbed:(n,w)=>`መግፍ! ${n} took ${w}'s top stack and draws again.`,iWaterB:"Water (አጠጣ)",ieWater:"Your card doesn't match the top of your own መደብ.",iWateredYou:"ማጠጣት! Your card joins your own pile. Take anything else it matches, or draw again.",iWatered:n=>`${n} watered (አጠጣ) their መደብ and draws again.`,i8:"ማጠጣት: if your card matches the top of your own መደብ, tap አጠጣ to add it to your pile. It counts as a win, so you draw again, and like every match it can't be skipped. Whoever later takes your top card gets the whole stack.",mdebL:"መደብ",iNone:"Nothing to take",iHint:"Hint",iHow:"You find the matches: tap the ወጥ cards your card takes (the same number, or cards that add up to it) then tap Take. If another player's መደብ top is the same card, tap their መደብ and ግፈፍ. If it matches your own መደብ top, tap አጠጣ. The Computer checks every move.",iDrawSt:n=>`${n}: tap any face-down card in the circle to draw`,iCapSt:n=>`${n}: find everything your card takes, then tap Take`,iOtherSt:n=>`${n} is playing…`,iDrewL:c=>`Drawn card: ${c}`,iGainL:n=>`Won this turn: ${n} cards`,iEmpty:"The ወጥ is empty",iePick:"Tap the cards to take first.",ieSum:"Those ወጥ cards don't work. Each group must be the same number as your card, or add up to it.",ieTop:"That መደብ top card doesn't match your card.",ieMore:"There is still something your card can take. Look again, or tap Hint.",iHintNone:"There is nothing to take. Tap Nothing to take.",iHintShow:"Look at the cards with the green outline.",iJoker:n=>`Joker! ${n} takes the whole ወጥ.`,iJokerPile:(n,o)=>`Joker on joker! ${n} takes all of ${o}'s cards.`,iLast:n=>`Last card! ${n} takes everything left in the ወጥ.`,iTook:(n,k)=>`${n} won ${k} cards and draws again.`,iMiss:n=>`${n}'s card went into the ወጥ.`,iWins:n=>`${n} wins with the most cards!`,iTie:"It's a tie: no winner this time.",svice:"Seka Vices",srounds:"Seka rounds",histSWin:"Seka · won the round",histSVice:"Seka · won with a Vice",kGo:"Game in progress, pick up where you left off",kNew:"Against the computer or each other",
+  iNothing:"Nothing matches your card. It goes on the ወጥ, and the turn passes.",tutBtn:"Practice round (learn by playing)",tutTitle:"Practice round",tutSkip:"Skip practice",tutNext:"Next",tutReal:"Play a real game",tutAgain:"Practice again",tut0:"Welcome! The face-down cards in the circle are the እንጀራ. The face-up cards in the middle are the ወጥ. You draw a card from the circle and take the ወጥ cards it matches. Whoever has the most cards at the end wins.",tutDraw1:"Tap any face-down card in the circle to draw.",tutC1:"You drew a 7. The 7♣ in the ወጥ is the same number. Tap the 7♣, then tap ውሰድ (Take).",tutDraw2:"Well done! When you take something, you draw again. Tap any card in the circle.",tutC2:"A 9. Cards that add up to your number can be taken too: 4 + 5 = 9. Tap the 4♦ and the 5♣, then tap ውሰድ.",tutDraw3:"Good! You took cards, so you draw again.",tutC3:"A King. Nothing in the ወጥ matches it. Watch: the game puts it on the ወጥ for you, and the turn passes.",tutDraw5:"You took the whole pile! Draw again.",tutC5:"Your K♣ matches the top of your own pile (መደብ). Tap አጠጣ: your pile stays yours, and you draw again.",tutDraw6:"Draw one more card.",tutEnd:"A joker! A joker takes the whole ወጥ by itself. That's all you need. In a real game you keep drawing until the circle is empty, and the last card takes whatever is left in the ወጥ. Whoever has the most cards wins 20 points.",tutCpu:n=>`${n}'s turn. Watch what it takes.`,tutDraw4:n=>`Your turn again. Look: ${n}'s pile (መደብ) has a King on top. Draw a card.`,tutC4:n=>`Your K♥ matches the King on top of ${n}'s pile. Tap ${n}'s pile, then tap ግፈፍ to take the whole pile.`,sekaTitle:"Seka (ሴካ)",sekaDesc:"Build 2 Tris and 1 Quatris in your hand. Take from the discard pile any time.",jkL:"Jokers",jkWith:"With jokers",jkWithout:"Without jokers",lvlLs:"Level (strength of the computer and the ace rule)",s1:"One deck for 2 players, two decks for 3 or 4, with or without jokers. Everyone gets 10 cards; the dealer gets 11 and starts by discarding one.",s2:"A Tris (ትሪስ) is 3 cards and a Quatris (ኳትሪስ) is 4: a run in one suit or the same number in different suits. A joker is worth the card it stands for.",s3e:"Easy: ace is 1 in A-2-3 and A-2-3-4, and 11 in Q-K-A and J-Q-K-A.",s3h:"Medium and Hard: ace is low only (A-2-3). Q-K-A does not count.",s4:"Each turn: draw from the pile or take the top discard (no 41 needed), then discard one card. Nothing is laid down during the game.",s5:"Win when your 10 cards make 2 Tris and 1 Quatris after your discard: 20 points. Winning with a joker as the last discard is a Vice: 40 points.",swins:"Seka wins",iwins:"Injera Bewet wins",lwins:"LatLat wins",lrounds:"LatLat rounds",histLWin:"LatLat · won the round",irounds:"Injera Bewet games",histIWin:"Injera Bewet · most cards",tYou:"You",soonAm:"በቅርብ ቀን",soonEn:"Coming soon",soonSt:"Watch the preview →",tClose:"Close",t1:"Pick a secret card. Nobody else sees it.",t2:"The dealer deals: ወጣ, ገባ, ወጣ, ገባ… After the 3rd card the secret card is shown.",t3:"The first card with the same number decides who wins. Play against the computer, or with 3 players.",tSoon:"LatLat is almost ready. Come back soon to play!",lTitle:"LatLat (ላጥላጥ)",lOne:"1 card",lNew:"You against the computer, or 3 players",lDesc:"A race of luck: pick a secret card and watch who catches its number first.",rulesL2:"How LatLat is played",lDealer:"Dealer (Computer)",l1:"One deck, no jokers. Play against the computer, which deals, or with 3 players while the computer deals and referees.",l2:"Each player picks a secret card. Against the computer, the deal goes ወጣ (your side), ገባ (the dealer's side), ወጣ, ገባ…",l3:"After the 3rd card, everyone shows their secret card. Only the number counts, not the suit. The first 3 cards are checked in the order they were dealt.",l4:"Against the computer: the first card with your number wins for the side it lands on, ወጣ for you or ገባ for the dealer.",l5:"With 3 players: your own number on your pile wins. Another player's number on your pile knocks that player out. The last player left wins. A win is worth 10 points.",lSecret:"Secret card",lPickT:n=>`${n}: pick your secret card`,lPickHow:"Tap any face-down card. Only you will see it.",lRemember:"Your secret card. Remember it!",lHideNext:"Hide it and pass on",lStart:"Hide it and start the deal",lUntil:k=>`Dealing… ${k} more until everyone shows their card`,lRace:"Who catches the number first?",lReveal:"Secret cards revealed!",lDealtTo:n=>`A card for ${n}.`,lOut:(o,n)=>`${o} is out: ${n} caught their number.`,lIsOut:"Out",lWins:n=>`${n} {wins|wins}!`,lHow:(c,n)=>`${c} landed on ${n}'s pile.`,lHow2:"The Computer deals by itself. Watch the piles: the first card with a matching number decides the round.",iTitle:"Injera Bewet (እንጀራ በወጥ)",iDesc:"An adding game: draw from the circle and take the cards that match or add up.",rulesI:"How Injera Bewet is played",visitor:"Friend",i1:"One deck for 2 players, two decks for 3 or 4, with jokers. The cards lie face down in a circle (the እንጀራ); 4 cards go face up in the middle (the ወጥ). A joker never goes in the ወጥ.",i2:"On your turn, tap any face-down card. It takes every ወጥ card with the same number, and every group of cards that adds up to it (A=1, J=11, Q=12, K=13).",i3:"መግፍ: it also takes the top of any other player's pile (መደብ) with the same number, along with the cards that top card won. Tap their መደብ, then ግፈፍ.",i4:"If you take anything, your card goes on top of your መደብ with the winnings under it, and you draw again. If it takes nothing, it goes into the ወጥ and the turn passes.",i5:"A joker takes the whole ወጥ. If another player's መደብ has a joker on top, a joker takes their whole pile.",i6:"Whoever draws the last face-down card takes everything left in the ወጥ.",i7:"When the circle is empty, the most cards wins: 20 points. With 3 or 4 players, everyone is a person and the computer is the referee.",iTake:"Take",rateQ:"Did you enjoy this game?",rateThanks:"Thank you!",iGrabB:"Grab (ግፈፍ)",ieUseGrab:"To take another player's መደብ top, tap ግፈፍ.",ieGrabPick:"Tap the መደብ you want to take from, then tap ግፈፍ.",iGrabbedYou:w=>`መግፍ! You took ${w}'s top stack. Take anything else your card matches.`,iGrabbed:(n,w)=>`መግፍ! ${n} took ${w}'s top stack and draws again.`,iWaterB:"Water (አጠጣ)",ieWater:"Your card doesn't match the top of your own መደብ.",iWateredYou:"ማጠጣት! Your card joins your own pile. Take anything else it matches, or draw again.",iWatered:n=>`${n} watered (አጠጣ) their መደብ and draws again.`,i8:"ማጠጣት: if your card matches the top of your own መደብ, tap አጠጣ to add it to your pile. It counts as a win, so you draw again, and like every match it can't be skipped. Whoever later takes your top card gets the whole stack.",mdebL:"መደብ",iNone:"Nothing to take",iHint:"Hint",iHow:"You find the matches: tap the ወጥ cards your card takes (the same number, or cards that add up to it) then tap Take. If another player's መደብ top is the same card, tap their መደብ and ግፈፍ. If it matches your own መደብ top, tap አጠጣ. The Computer checks every move.",iDrawSt:n=>`${n}: tap any face-down card in the circle to draw`,iCapSt:n=>`${n}: find everything your card takes, then tap Take`,iOtherSt:n=>`${n} is playing…`,iDrewL:c=>`Drawn card: ${c}`,iGainL:n=>`Won this turn: ${n} cards`,iEmpty:"The ወጥ is empty",iePick:"Tap the cards to take first.",ieSum:"Those ወጥ cards don't work. Each group must be the same number as your card, or add up to it.",ieTop:"That መደብ top card doesn't match your card.",ieMore:"There is still something your card can take. Look again, or tap Hint.",iHintNone:"There is nothing to take. Tap Nothing to take.",iHintShow:"Look at the cards with the green outline.",iJoker:n=>`Joker! ${n} takes the whole ወጥ.`,iJokerPile:(n,o)=>`Joker on joker! ${n} takes all of ${o}'s cards.`,iLast:n=>`Last card! ${n} takes everything left in the ወጥ.`,iTook:(n,k)=>`${n} won ${k} cards and draws again.`,iMiss:n=>`${n}'s card went into the ወጥ.`,iWins:n=>`${n} wins with the most cards!`,iTie:"It's a tie: no winner this time.",svice:"Seka Vices",srounds:"Seka rounds",histSWin:"Seka · won the round",histSVice:"Seka · won with a Vice",kGo:"Game in progress, pick up where you left off",kNew:"Against the computer or each other",
   howMany:"How many players at the table?",seatL:n=>`Seat ${n}`,ipad:"Computer",lvlL:"How strong should the computer be?",easy:"Easy",medium:"Medium",hard:"Hard",
   rulesL:"How Konker is played",rulesS:"How Seka is played",
   r1:"One deck with 2 jokers for 2 players, two decks for 3 or 4. Everyone gets 13 cards; the dealer gets 14 and starts by discarding one.",
@@ -673,7 +694,7 @@ const T={
   r4:"Each turn: draw from the pile, then discard one card. To take the top discard instead, lay down Tris and Quatris (as many as you need, one of them using that card) that add up to 41 or more (“41 ውረድ”). If a group has a joker, you say which card it stands for. The groups stay face up, and after that you can take the discard any time.",
   r5:"Win when your 13 cards make 3 Tris and 1 Quatris after your discard. If the card you pick up from the discard pile finishes your hand, you can win right away without laying down 41. Winning with a joker as the last discard is a Vice: double points.",r7:"ገቢ (Valid Insertion): a card that fits a group already on the table, yours or anyone's, like 10♠ in front of J♠ Q♠ K♠ A♠. It has a ገቢ tag in your hand. Nobody may discard a ገቢ card unless it is the last card that finishes the game. When you finish, the app inserts all your ገቢ cards for you, and then your other cards can be any Tris and Quatris. A joker is never ገቢ; it can only lengthen your own groups.",r6:"Once you have laid down 41, if you hold the card a joker stands for in another player's group, you can swap your card for it and take the joker.",
   start:"Start the game",resume:"Continue the game",drawPile:"Draw pile",discardPile:"Discard pile",
-  discardBtn:"Discard",sbL:"Score",matchL:"How long to play",mFree:"Free play",mBo3:"Best of 3",mBo5:"Best of 5",newMatch:"New match",matchCheer:"Match won!",matchWon:(n,m)=>`${n} wins the best of ${m}!`,boN:m=>`Best of ${m}`,cpuOnlyL:"You play against the computer.",remoteSoon:"Playing with family and friends, each on their own phone or tablet, is coming soon.",finQ:"This card finishes the game!",finWhy:v=>`You can win now, or keep playing and hope to draw a joker: discard it as your last card for a Vice worth ${v}. Careful: someone else may finish first.`,finNow:p=>`Finish now (+${p})`,finWait:v=>`Keep playing for a Vice (${v})`,show41:"Lay down 41",finish:"Finish the game",back:"Back",jokerQ:"What does the joker stand for?",totalL:v=>`Total: ${v} / 41`,skinL:"Card style",clothL:"Table color",cl_green:"Green",cl_blue:"Blue",cl_red:"Red",cl_brown:"Brown",cl_gray:"Gray",cl_purple:"Purple",cl_black:"Black",skTibeb:"Tibeb",skRed:"Classic red",skBlue:"Classic blue",skGold:"Gold",stCanWin:"This card finishes your hand! Pick the card to discard and tap Finish the game, or lay down 41.",eFinish:"That discard doesn't finish your hand. Pick another card.",ePickLast:"Pick the one card you will discard, then tap Finish the game.",swapHint:"One of your cards matches a joker on the table. Pick that card, then tap the group with the gold outline to take the joker.",swapped:"You took the joker!",logSwap:n=>`${n} swapped a card for a joker.`,putBack:"Put the card back",groupMe:"Group my cards",sortSuit:"Sort by suit",sortRank:"Sort by number",
+  discardBtn:"Discard",sbL:"Score",ppBtn:"📜 Play-by-play",ppTitle:"Play-by-play",ppNoteLive:"Every move this round. Cards drawn from the pile are shown once the round is over, so nobody can peek.",ppNoteOver:"The round is over: every card is shown, including the cards drawn from the pile and the cards left in each hand.",ppEmpty:"No moves yet.",ppReport:"✉ Report a problem",ppReportHow:"Opens an email to us with this play-by-play. You choose whether to send it.",ppCopied:"Play-by-play copied",matchL:"How long to play",mFree:"Free play",mBo3:"Best of 3",mBo5:"Best of 5",newMatch:"New match",matchCheer:"Match won!",matchWon:(n,m)=>`${n} wins the best of ${m}!`,boN:m=>`Best of ${m}`,cpuOnlyL:"You play 1-on-1 against the computer.",remoteSoon:"Multiplayer is coming soon: tables of 3–4 players, and playing with family and friends.",finQ:"This card finishes the game!",finWhy:v=>`You can win now, or keep playing and hope to draw a joker: discard it as your last card for a Vice worth ${v}. Careful: someone else may finish first.`,finNow:p=>`Finish now (+${p})`,finWait:v=>`Keep playing for a Vice (${v})`,show41:"Lay down 41",finish:"Finish the game",back:"Back",jokerQ:"What does the joker stand for?",totalL:v=>`Total: ${v} / 41`,skinL:"Card style",clothL:"Table color",cl_green:"Green",cl_blue:"Blue",cl_red:"Red",cl_brown:"Brown",cl_gray:"Gray",cl_purple:"Purple",cl_black:"Black",skTibeb:"Tibeb",skRed:"Classic red",skBlue:"Classic blue",skGold:"Gold",stCanWin:"This card finishes your hand! Pick the card to discard and tap Finish the game, or lay down 41.",eFinish:"That discard doesn't finish your hand. Pick another card.",ePickLast:"Pick the one card you will discard, then tap Finish the game.",swapHint:"One of your cards matches a joker on the table. Pick that card, then tap the group with the gold outline to take the joker.",swapped:"You took the joker!",logSwap:n=>`${n} swapped a card for a joker.`,putBack:"Put the card back",groupMe:"Group my cards",sortSuit:"Sort by suit",sortRank:"Sort by number",
   stDraw:n=>`${n}, your turn: draw from the pile, or take the top discard`,stPlay:n=>`${n}: pick one card and tap Discard`,stFirst:n=>`${n}: you are the dealer. Pick one card and tap Discard to start`,
   stShow:n=>`${n}: pick the cards for your Tris and Quatris worth 41 or more, including the new card, then tap Lay down 41`,
   stOther:n=>`${n} is playing…`,counter:v=>`${v} / 41`,opened:"41 ✓",cards:n=>`${n} cards`,
@@ -697,16 +718,16 @@ const T={
   p1Label:"ተጫዋች 1",p2Label:"ተጫዋች 2",p3Label:"እንግዳ",nameHint:"ማንኛውንም ስም ይጻፉ። ባዶ ከተተወ ተጫዋች 1፣ ተጫዋች 2 ወይም እንግዳ ይሆናል፤ ከቋንቋው ጋርም ይቀየራል።",
   newGuest:"ለአዲስ እንግዳ እንደገና ጀምር",newGuestC:"የእንግዳውን ነጥብ ለማጥፋት እንደገና ይንኩ",play:"ተጫወቱ →",soon:"በቅርቡ ይመጣል",home:"← ዋና ገጽ",points:"ነጥብ",scores:"የነጥብ መዝገብ",seeScores:"ውጤቶችን እዩ →",
   kTitle:"ኮንከር",kDesc:"በእጅዎ 3 ትሪስ እና 1 ኳትሪስ ይስሩ። ከተጣለው ለማንሳት 41 ያሳዩ።",
-  sekaTitle:"ሴካ",sekaDesc:"በእጅዎ 2 ትሪስ እና 1 ኳትሪስ ይስሩ። ከተጣለው በፈለጉ ጊዜ ማንሳት ይችላሉ።",jkL:"ጆከር",jkWith:"ከጆከር ጋር",jkWithout:"ያለ ጆከር",lvlLs:"ደረጃ (የኮምፒውተሩ ጥንካሬ እና የኤሲ ደንብ)",s1:"ለ2 ተጫዋች አንድ ካርታ፣ ለ3 ወይም 4 ሁለት ካርታ፤ ከጆከር ጋር ወይም ያለ ጆከር። ሁሉም 10 ካርታ ያገኛል፤ አዳዩ 11 ያገኝና አንዱን በመጣል ይጀምራል።",s2:"ትሪስ 3 ካርታ፣ ኳትሪስ ደግሞ 4 ካርታ ነው፦ አንድ ዓይነት ተከታታይ ወይም የተለያየ ዓይነት ያላቸው ተመሳሳይ ቁጥሮች። ጆከር የሚተካውን ካርታ ዋጋ ይይዛል።",s3e:"ቀላል፦ ኤሲ በA-2-3 እና A-2-3-4 ውስጥ 1፣ በQ-K-A እና J-Q-K-A ውስጥ 11 ነው።",s3h:"መካከለኛ እና ከባድ፦ ኤሲ ዝቅተኛ ብቻ ነው (A-2-3)። Q-K-A አይቆጠርም።",s4:"በየተራው፦ ከክምሩ ይሳቡ ወይም የተጣለውን የላይኛውን ያንሱ (41 አያስፈልግም)፣ ከዚያ አንድ ካርታ ይጣሉ። በጨዋታው ወቅት ምንም አይወርድም።",s5:"ከጣሉ በኋላ 10ሩ ካርታዎችዎ 2 ትሪስ እና 1 ኳትሪስ ከሆኑ ያሸንፋሉ፦ 20 ነጥብ። በመጨረሻ ጆከር ጥለው ካሸነፉ ቫይስ ነው፦ 40 ነጥብ።",swins:"የሴካ ድሎች",iwins:"የእንጀራ በወጥ ድሎች",lwins:"የላጥላጥ ድሎች",lrounds:"የላጥላጥ ዙሮች",histLWin:"ላጥላጥ · ዙሩን አሸነፈ",irounds:"የእንጀራ በወጥ ጨዋታዎች",histIWin:"እንጀራ በወጥ · ብዙ ካርታ",tYou:"እርስዎ",soonAm:"በቅርብ ቀን",soonEn:"Coming soon",soonSt:"ቅድመ እይታውን ይመልከቱ →",tClose:"ዝጋ",t1:"ሚስጥራዊ ካርታ ይምረጡ። ሌላ ማንም አያየውም።",t2:"አዳዩ ያድላል፦ ወጣ፣ ገባ፣ ወጣ፣ ገባ… ከ3ኛው ካርታ በኋላ ሚስጥራዊው ካርታ ይገለጣል።",t3:"ተመሳሳይ ቁጥር ያለው የመጀመሪያው ካርታ አሸናፊውን ይወስናል። ከኮምፒውተሩ ጋር ወይም 3 ሆነው ይጫወቱ።",tSoon:"ላጥላጥ ሊደርስ ጥቂት ቀርቶታል። በቅርቡ ተመልሰው ይጫወቱ!",lTitle:"ላጥላጥ",lOne:"1 ካርታ",lNew:"ከኮምፒውተሩ ጋር ወይም 3 ተጫዋቾች",lDesc:"የዕድል ውድድር፦ ሚስጥራዊ ካርታ ይምረጡ፣ ቁጥሩን መጀመሪያ ማን እንደሚያገኝ ይመልከቱ።",rulesL2:"ላጥላጥ እንዴት ይጫወታል",lDealer:"አዳይ (ኮምፒውተር)",l1:"አንድ ካርታ፣ ያለ ጆከር። ከአዳዩ ኮምፒውተር ጋር፣ ወይም 3 ሆነው ኮምፒውተሩ እያደለ እና እየዳኘ ይጫወቱ።",l2:"እያንዳንዱ ተጫዋች ሚስጥራዊ ካርታ ይመርጣል። ከኮምፒውተሩ ጋር ሲሆን አደላሉ ወጣ (የእርስዎ)፣ ገባ (የአዳዩ)፣ ወጣ፣ ገባ… ነው።",l3:"ከ3ኛው ካርታ በኋላ ሁሉም ሚስጥራዊ ካርታውን ያሳያል። የሚቆጠረው ቁጥሩ ብቻ ነው እንጂ ዓይነቱ አይደለም። የመጀመሪያዎቹ 3 ካርታዎች በተደለደሉበት ቅደም ተከተል ይታያሉ።",l4:"ከኮምፒውተሩ ጋር፦ ቁጥርዎ መጀመሪያ የወጣበት ወገን ያሸንፋል፤ ወጣ ከሆነ እርስዎ፣ ገባ ከሆነ አዳዩ።",l5:"3 ሲሆኑ፦ የራስዎ ቁጥር በክምርዎ ላይ ከወጣ ያሸንፋሉ። የሌላ ተጫዋች ቁጥር በክምርዎ ላይ ከወጣ ያ ተጫዋች ይወጣል። የመጨረሻው የቀረ ያሸንፋል። ድል 10 ነጥብ ነው።",lSecret:"ሚስጥራዊ ካርታ",lPickT:n=>`${n}፦ ሚስጥራዊ ካርታዎን ይምረጡ`,lPickHow:"ማንኛውንም የተገለበጠ ካርታ ይንኩ። የሚያዩት እርስዎ ብቻ ነዎት።",lRemember:"ሚስጥራዊ ካርታዎ ይህ ነው። ያስታውሱት!",lHideNext:"ደብቀው ያስተላልፉ",lStart:"ደብቀው አደላሉን ይጀምሩ",lUntil:k=>`እየተደለደለ ነው… ሁሉም ካርታውን እስኪያሳይ ${k} ካርታ ይቀራል`,lRace:"ቁጥሩን መጀመሪያ ማን ያገኛል?",lReveal:"ሚስጥራዊ ካርታዎች ተገለጡ!",lDealtTo:n=>`ለ${n} ካርታ ተሰጠ።`,lOut:(o,n)=>`${o} ወጣ፤ ${n} ቁጥሩን አገኘ።`,lIsOut:"ወጥቷል",lWins:n=>`${n} {አሸነፈ|አሸነፈች}!`,lHow:(c,n)=>`${c} በ${n} ክምር ላይ ወጣ።`,lHow2:"ኮምፒውተሩ ራሱ ያድላል። ክምሮቹን ይመልከቱ፦ ተመሳሳይ ቁጥር ያለው የመጀመሪያው ካርታ ዙሩን ይወስናል።",iTitle:"እንጀራ በወጥ",iDesc:"የመደመር ጨዋታ፦ ከክቡ ይሳቡ፣ የሚመሳሰሉትን ወይም ድምራቸው የሚሆኑትን ይውሰዱ።",rulesI:"እንጀራ በወጥ እንዴት ይጫወታል",visitor:"ጓደኛ",i1:"ለ2 ተጫዋች አንድ ካርታ፣ ለ3 ወይም 4 ሁለት ካርታ፣ ከጆከር ጋር። ካርታዎቹ በክብ ተገልብጠው ይቀመጣሉ (እንጀራ)፤ 4 ካርታ በመሃል ተገልጦ ይቀመጣል (ወጥ)። ጆከር ወጥ ውስጥ አይገባም።",i2:"በተራዎ ማንኛውንም የተገለበጠ ካርታ ይንኩ። ወጡ ውስጥ ያለውን ተመሳሳይ ቁጥር ሁሉ፣ እና ድምራቸው ቁጥሩን የሚያክል ካርታዎችን ሁሉ ይወስዳል (A=1፣ J=11፣ Q=12፣ K=13)።",i3:"መግፍ፦ የሌላ ተጫዋች መደብ ላይ ያለው የላይኛው ካርታ ተመሳሳይ ቁጥር ከሆነ፣ እሱንና ያሸነፋቸውን ካርታዎች ይወስዳል። መደቡን ይንኩ፣ ከዚያ «ግፈፍ» ይንኩ።",i4:"ካሸነፉ፣ ካርታዎ ከአሸነፏቸው ጋር በመደብዎ ላይ ይቀመጣል፤ እንደገና ይስባሉ። ምንም ካልወሰደ ወጡ ውስጥ ይገባል፤ ተራው ያልፋል።",i5:"ጆከር ወጡን በሙሉ ይወስዳል። የሌላ ተጫዋች መደብ ላይ ጆከር ካለ፣ ጆከር መደቡን በሙሉ ይወስዳል።",i6:"የመጨረሻውን የተገለበጠ ካርታ የሳበ ወጡ ውስጥ የቀረውን ሁሉ ይወስዳል።",i7:"ክቡ ሲያልቅ ብዙ ካርታ ያለው ያሸንፋል፦ 20 ነጥብ። 3 ወይም 4 ሲሆኑ ሁሉም ሰዎች ናቸው፤ ኮምፒውተሩ ዳኛ ነው።",iTake:"ውሰድ",rateQ:"ጨዋታውን ወደዱት?",rateThanks:"እናመሰግናለን!",iGrabB:"ግፈፍ",ieUseGrab:"የሌላ ተጫዋች መደብ የላይኛውን ለመውሰድ «ግፈፍ» ይንኩ።",ieGrabPick:"የሚወስዱበትን መደብ ይንኩ፣ ከዚያ «ግፈፍ» ይንኩ።",iGrabbedYou:w=>`መግፍ! የ${w}ን የላይኛው ቁልል ወሰዱ። ካርታዎ የሚወስደው ሌላ ካለ ይውሰዱ።`,iGrabbed:(n,w)=>`መግፍ! ${n} የ${w}ን የላይኛው ቁልል {ወስዶ እንደገና ይስባል|ወስዳ እንደገና ትስባለች}።`,iWaterB:"አጠጣ",ieWater:"ካርታዎ ከራስዎ መደብ የላይኛው ካርታ ጋር አይመሳሰልም።",iWateredYou:"ማጠጣት! ካርታዎ ወደ መደብዎ ገባ። የሚመሳሰለው ሌላ ካለ ይውሰዱ፣ ካልሆነ እንደገና ይሳቡ።",iWatered:n=>`${n} {መደቡን አጠጣ፤ እንደገና ይስባል|መደቧን አጠጣች፤ እንደገና ትስባለች}።`,i8:"ማጠጣት፦ ካርታዎ ከራስዎ መደብ የላይኛው ካርታ ጋር ከተመሳሰለ፣ «አጠጣ» ይንኩ፤ ካርታው መደብዎ ላይ ይጨመራል። እንደ ድል ይቆጠራል፤ እንደገና ይስባሉ። እንደ ሌሎቹ ሁሉ ሊታለፍ አይችልም። በኋላ የላይኛውን ካርታዎን የወሰደ ቁልሉን በሙሉ ይወስዳል።",mdebL:"መደብ",iNone:"የሚወሰድ የለም",iHint:"ፍንጭ",iHow:"ተመሳሳዩን እርስዎ ያገኛሉ፦ ካርታዎ የሚወስዳቸውን የወጥ ካርታዎች (ተመሳሳይ ቁጥር ወይም ድምራቸው የሚሆኑ) ይንኩ፣ ከዚያ «ውሰድ» ይንኩ። የሌላ ተጫዋች መደብ የላይኛው ተመሳሳይ ከሆነ መደቡን ይንኩና «ግፈፍ» ይንኩ። ከራስዎ መደብ የላይኛው ጋር ከተመሳሰለ «አጠጣ» ይንኩ። ኮምፒውተሩ እያንዳንዱን እንቅስቃሴ ይፈትሻል።",iDrawSt:n=>`${n}፦ ለመሳብ በክቡ ውስጥ ያለውን ማንኛውንም የተገለበጠ ካርታ ይንኩ`,iCapSt:n=>`${n}፦ ካርታዎ የሚወስደውን ሁሉ ያግኙ፣ ከዚያ «ውሰድ» ይንኩ`,iOtherSt:n=>`${n} {እየተጫወተ|እየተጫወተች} ነው…`,iDrewL:c=>`የተሳበው ካርታ፦ ${c}`,iGainL:n=>`በዚህ ተራ ያሸነፉት፦ ${n} ካርታ`,iEmpty:"ወጡ ባዶ ነው",iePick:"መጀመሪያ የሚወስዷቸውን ካርታዎች ይንኩ።",ieSum:"እነዚህ የወጥ ካርታዎች አይሆኑም። እያንዳንዱ ቡድን ከካርታዎ ጋር ተመሳሳይ ወይም ድምሩ እኩል መሆን አለበት።",ieTop:"ያ የመደብ የላይኛው ካርታ ከካርታዎ ጋር አይመሳሰልም።",ieMore:"ካርታዎ የሚወስደው ገና አለ። እንደገና ይመልከቱ ወይም «ፍንጭ» ይንኩ።",iHintNone:"የሚወሰድ ነገር የለም። «የሚወሰድ የለም» ይንኩ።",iHintShow:"በአረንጓዴ የተከበቡትን ካርታዎች ይመልከቱ።",iJoker:n=>`ጆከር! ${n} ወጡን በሙሉ {ወሰደ|ወሰደች}።`,iJokerPile:(n,o)=>`ጆከር በጆከር! ${n} የ${o}ን ካርታዎች በሙሉ {ወሰደ|ወሰደች}።`,iLast:n=>`የመጨረሻ ካርታ! ${n} ወጡ ውስጥ የቀረውን ሁሉ {ወሰደ|ወሰደች}።`,iTook:(n,k)=>`${n} ${k} ካርታ {አሸነፈ፤ እንደገና ይስባል|አሸነፈች፤ እንደገና ትስባለች}።`,iMiss:n=>`የ${n} ካርታ ወጡ ውስጥ ገባ።`,iWins:n=>`${n} በብዙ ካርታ {አሸነፈ|አሸነፈች}!`,iTie:"እኩል ሆነ፤ በዚህ ጊዜ አሸናፊ የለም።",svice:"የሴካ ቫይሶች",srounds:"የሴካ ዙሮች",histSWin:"ሴካ · ዙሩን አሸነፈ",histSVice:"ሴካ · በቫይስ አሸነፈ",kGo:"ያልተጨረሰ ጨዋታ፤ ካቆማችሁበት ቀጥሉ",kNew:"ከኮምፒውተሩ ወይም እርስ በርስ",
+  iNothing:"ካርታዎ የሚወስደው የለም። ወጡ ላይ ይቀመጣል፤ ተራው ያልፋል።",tutBtn:"የልምምድ ዙር (በመጫወት ይማሩ)",tutTitle:"የልምምድ ዙር",tutSkip:"ልምምዱን ዝለል",tutNext:"ቀጥል",tutReal:"እውነተኛ ጨዋታ ጀምር",tutAgain:"እንደገና ተለማመድ",tut0:"እንኳን ደህና መጡ! በክቡ ውስጥ የተገለበጡት ካርታዎች እንጀራው ናቸው። መሀል ላይ የተገለጡት ካርታዎች ወጡ ናቸው። ከክቡ አንድ ካርታ ይስባሉ፤ ካርታዎ የሚመሳሰላቸውን የወጥ ካርታዎች ይወስዳሉ። በመጨረሻ ብዙ ካርታ ያለው ያሸንፋል።",tutDraw1:"ለመሳብ በክቡ ውስጥ ያለውን ማንኛውንም የተገለበጠ ካርታ ይንኩ።",tutC1:"7 ሳቡ። በወጡ ውስጥ ያለው 7♣ ተመሳሳይ ቁጥር ነው። 7♣ን ይንኩ፣ ከዚያ «ውሰድ» ይንኩ።",tutDraw2:"ጎበዝ! አንድ ነገር ሲወስዱ እንደገና ይስባሉ። በክቡ ውስጥ ያለውን ማንኛውንም ካርታ ይንኩ።",tutC2:"9 ሳቡ። ድምራቸው የካርታዎ ቁጥር የሆኑ ካርታዎችም ይወሰዳሉ፦ 4 + 5 = 9። 4♦ን እና 5♣ን ይንኩ፣ ከዚያ «ውሰድ» ይንኩ።",tutDraw3:"ጥሩ! ካርታ ስለወሰዱ እንደገና ይስባሉ።",tutC3:"ንጉሥ (K) ሳቡ። በወጡ ውስጥ የሚመሳሰለው የለም። ይመልከቱ፦ ጨዋታው ራሱ ወጡ ላይ ያስቀምጠዋል፤ ተራውም ያልፋል።",tutDraw5:"መደቡን በሙሉ ወሰዱ! እንደገና ይሳቡ።",tutC5:"K♣ ከራስዎ መደብ የላይኛው ካርታ ጋር ይመሳሰላል። «አጠጣ» ይንኩ፤ መደብዎ የእርስዎ ሆኖ ይቆያል፣ እንደገናም ይስባሉ።",tutDraw6:"አንድ ካርታ ደግሞ ይሳቡ።",tutEnd:"ጆከር! ጆከር ብቻውን ወጡን በሙሉ ይወስዳል። ማወቅ ያለብዎት ይህ ብቻ ነው። በእውነተኛ ጨዋታ ክቡ እስኪያልቅ ድረስ መሳብ ይቀጥላል፤ የመጨረሻው ካርታ በወጡ ላይ የቀረውን ሁሉ ይወስዳል። ብዙ ካርታ ያለው 20 ነጥብ ያሸንፋል።",tutCpu:n=>`የ${n} ተራ ነው። ምን እንደሚወስድ ይመልከቱ።`,tutDraw4:n=>`እንደገና የእርስዎ ተራ ነው። ይመልከቱ፦ የ${n} መደብ ላይ ንጉሥ አለ። ካርታ ይሳቡ።`,tutC4:n=>`K♥ ከ${n} መደብ የላይኛው ንጉሥ ጋር ይመሳሰላል። የ${n}ን መደብ ይንኩ፣ ከዚያ «ግፈፍ» ይንኩ፤ መደቡን በሙሉ ይወስዳሉ።`,sekaTitle:"ሴካ",sekaDesc:"በእጅዎ 2 ትሪስ እና 1 ኳትሪስ ይስሩ። ከተጣለው በፈለጉ ጊዜ ማንሳት ይችላሉ።",jkL:"ጆከር",jkWith:"ከጆከር ጋር",jkWithout:"ያለ ጆከር",lvlLs:"ደረጃ (የኮምፒውተሩ ጥንካሬ እና የኤስ ደንብ)",s1:"ለ2 ተጫዋች አንድ ካርታ፣ ለ3 ወይም 4 ሁለት ካርታ፤ ከጆከር ጋር ወይም ያለ ጆከር። ሁሉም 10 ካርታ ያገኛል፤ አዳዩ 11 ያገኝና አንዱን በመጣል ይጀምራል።",s2:"ትሪስ 3 ካርታ፣ ኳትሪስ ደግሞ 4 ካርታ ነው፦ አንድ ዓይነት ተከታታይ ወይም የተለያየ ዓይነት ያላቸው ተመሳሳይ ቁጥሮች። ጆከር የሚተካውን ካርታ ዋጋ ይይዛል።",s3e:"ቀላል፦ ኤስ በA-2-3 እና A-2-3-4 ውስጥ 1፣ በQ-K-A እና J-Q-K-A ውስጥ 11 ነው።",s3h:"መካከለኛ እና ከባድ፦ ኤስ ዝቅተኛ ብቻ ነው (A-2-3)። Q-K-A አይቆጠርም።",s4:"በየተራው፦ ከክምሩ ይሳቡ ወይም የተጣለውን የላይኛውን ያንሱ (41 አያስፈልግም)፣ ከዚያ አንድ ካርታ ይጣሉ። በጨዋታው ወቅት ምንም አይወርድም።",s5:"ከጣሉ በኋላ 10ሩ ካርታዎችዎ 2 ትሪስ እና 1 ኳትሪስ ከሆኑ ያሸንፋሉ፦ 20 ነጥብ። በመጨረሻ ጆከር ጥለው ካሸነፉ ቫይስ ነው፦ 40 ነጥብ።",swins:"የሴካ ድሎች",iwins:"የእንጀራ በወጥ ድሎች",lwins:"የላጥላጥ ድሎች",lrounds:"የላጥላጥ ዙሮች",histLWin:"ላጥላጥ · ዙሩን አሸነፈ",irounds:"የእንጀራ በወጥ ጨዋታዎች",histIWin:"እንጀራ በወጥ · ብዙ ካርታ",tYou:"እርስዎ",soonAm:"በቅርብ ቀን",soonEn:"Coming soon",soonSt:"ቅድመ እይታውን ይመልከቱ →",tClose:"ዝጋ",t1:"ሚስጥራዊ ካርታ ይምረጡ። ሌላ ማንም አያየውም።",t2:"አዳዩ ያድላል፦ ወጣ፣ ገባ፣ ወጣ፣ ገባ… ከ3ኛው ካርታ በኋላ ሚስጥራዊው ካርታ ይገለጣል።",t3:"ተመሳሳይ ቁጥር ያለው የመጀመሪያው ካርታ አሸናፊውን ይወስናል። ከኮምፒውተሩ ጋር ወይም 3 ሆነው ይጫወቱ።",tSoon:"ላጥላጥ ሊደርስ ጥቂት ቀርቶታል። በቅርቡ ተመልሰው ይጫወቱ!",lTitle:"ላጥላጥ",lOne:"1 ካርታ",lNew:"ከኮምፒውተሩ ጋር ወይም 3 ተጫዋቾች",lDesc:"የዕድል ውድድር፦ ሚስጥራዊ ካርታ ይምረጡ፣ ቁጥሩን መጀመሪያ ማን እንደሚያገኝ ይመልከቱ።",rulesL2:"ላጥላጥ እንዴት ይጫወታል",lDealer:"አዳይ (ኮምፒውተር)",l1:"አንድ ካርታ፣ ያለ ጆከር። ከአዳዩ ኮምፒውተር ጋር፣ ወይም 3 ሆነው ኮምፒውተሩ እያደለ እና እየዳኘ ይጫወቱ።",l2:"እያንዳንዱ ተጫዋች ሚስጥራዊ ካርታ ይመርጣል። ከኮምፒውተሩ ጋር ሲሆን አደላሉ ወጣ (የእርስዎ)፣ ገባ (የአዳዩ)፣ ወጣ፣ ገባ… ነው።",l3:"ከ3ኛው ካርታ በኋላ ሁሉም ሚስጥራዊ ካርታውን ያሳያል። የሚቆጠረው ቁጥሩ ብቻ ነው እንጂ ዓይነቱ አይደለም። የመጀመሪያዎቹ 3 ካርታዎች በተደለደሉበት ቅደም ተከተል ይታያሉ።",l4:"ከኮምፒውተሩ ጋር፦ ቁጥርዎ መጀመሪያ የወጣበት ወገን ያሸንፋል፤ ወጣ ከሆነ እርስዎ፣ ገባ ከሆነ አዳዩ።",l5:"3 ሲሆኑ፦ የራስዎ ቁጥር በክምርዎ ላይ ከወጣ ያሸንፋሉ። የሌላ ተጫዋች ቁጥር በክምርዎ ላይ ከወጣ ያ ተጫዋች ይወጣል። የመጨረሻው የቀረ ያሸንፋል። ድል 10 ነጥብ ነው።",lSecret:"ሚስጥራዊ ካርታ",lPickT:n=>`${n}፦ ሚስጥራዊ ካርታዎን ይምረጡ`,lPickHow:"ማንኛውንም የተገለበጠ ካርታ ይንኩ። የሚያዩት እርስዎ ብቻ ነዎት።",lRemember:"ሚስጥራዊ ካርታዎ ይህ ነው። ያስታውሱት!",lHideNext:"ደብቀው ያስተላልፉ",lStart:"ደብቀው አደላሉን ይጀምሩ",lUntil:k=>`እየተደለደለ ነው… ሁሉም ካርታውን እስኪያሳይ ${k} ካርታ ይቀራል`,lRace:"ቁጥሩን መጀመሪያ ማን ያገኛል?",lReveal:"ሚስጥራዊ ካርታዎች ተገለጡ!",lDealtTo:n=>`ለ${n} ካርታ ተሰጠ።`,lOut:(o,n)=>`${o} ወጣ፤ ${n} ቁጥሩን አገኘ።`,lIsOut:"ወጥቷል",lWins:n=>`${n} {አሸነፈ|አሸነፈች}!`,lHow:(c,n)=>`${c} በ${n} ክምር ላይ ወጣ።`,lHow2:"ኮምፒውተሩ ራሱ ያድላል። ክምሮቹን ይመልከቱ፦ ተመሳሳይ ቁጥር ያለው የመጀመሪያው ካርታ ዙሩን ይወስናል።",iTitle:"እንጀራ በወጥ",iDesc:"የመደመር ጨዋታ፦ ከክቡ ይሳቡ፣ የሚመሳሰሉትን ወይም ድምራቸው የሚሆኑትን ይውሰዱ።",rulesI:"እንጀራ በወጥ እንዴት ይጫወታል",visitor:"ጓደኛ",i1:"ለ2 ተጫዋች አንድ ካርታ፣ ለ3 ወይም 4 ሁለት ካርታ፣ ከጆከር ጋር። ካርታዎቹ በክብ ተገልብጠው ይቀመጣሉ (እንጀራ)፤ 4 ካርታ በመሃል ተገልጦ ይቀመጣል (ወጥ)። ጆከር ወጥ ውስጥ አይገባም።",i2:"በተራዎ ማንኛውንም የተገለበጠ ካርታ ይንኩ። ወጡ ውስጥ ያለውን ተመሳሳይ ቁጥር ሁሉ፣ እና ድምራቸው ቁጥሩን የሚያክል ካርታዎችን ሁሉ ይወስዳል (A=1፣ J=11፣ Q=12፣ K=13)።",i3:"መግፍ፦ የሌላ ተጫዋች መደብ ላይ ያለው የላይኛው ካርታ ተመሳሳይ ቁጥር ከሆነ፣ እሱንና ያሸነፋቸውን ካርታዎች ይወስዳል። መደቡን ይንኩ፣ ከዚያ «ግፈፍ» ይንኩ።",i4:"ካሸነፉ፣ ካርታዎ ከአሸነፏቸው ጋር በመደብዎ ላይ ይቀመጣል፤ እንደገና ይስባሉ። ምንም ካልወሰደ ወጡ ውስጥ ይገባል፤ ተራው ያልፋል።",i5:"ጆከር ወጡን በሙሉ ይወስዳል። የሌላ ተጫዋች መደብ ላይ ጆከር ካለ፣ ጆከር መደቡን በሙሉ ይወስዳል።",i6:"የመጨረሻውን የተገለበጠ ካርታ የሳበ ወጡ ውስጥ የቀረውን ሁሉ ይወስዳል።",i7:"ክቡ ሲያልቅ ብዙ ካርታ ያለው ያሸንፋል፦ 20 ነጥብ። 3 ወይም 4 ሲሆኑ ሁሉም ሰዎች ናቸው፤ ኮምፒውተሩ ዳኛ ነው።",iTake:"ውሰድ",rateQ:"ጨዋታውን ወደዱት?",rateThanks:"እናመሰግናለን!",iGrabB:"ግፈፍ",ieUseGrab:"የሌላ ተጫዋች መደብ የላይኛውን ለመውሰድ «ግፈፍ» ይንኩ።",ieGrabPick:"የሚወስዱበትን መደብ ይንኩ፣ ከዚያ «ግፈፍ» ይንኩ።",iGrabbedYou:w=>`መግፍ! የ${w}ን የላይኛው ቁልል ወሰዱ። ካርታዎ የሚወስደው ሌላ ካለ ይውሰዱ።`,iGrabbed:(n,w)=>`መግፍ! ${n} የ${w}ን የላይኛው ቁልል {ወስዶ እንደገና ይስባል|ወስዳ እንደገና ትስባለች}።`,iWaterB:"አጠጣ",ieWater:"ካርታዎ ከራስዎ መደብ የላይኛው ካርታ ጋር አይመሳሰልም።",iWateredYou:"ማጠጣት! ካርታዎ ወደ መደብዎ ገባ። የሚመሳሰለው ሌላ ካለ ይውሰዱ፣ ካልሆነ እንደገና ይሳቡ።",iWatered:n=>`${n} {መደቡን አጠጣ፤ እንደገና ይስባል|መደቧን አጠጣች፤ እንደገና ትስባለች}።`,i8:"ማጠጣት፦ ካርታዎ ከራስዎ መደብ የላይኛው ካርታ ጋር ከተመሳሰለ፣ «አጠጣ» ይንኩ፤ ካርታው መደብዎ ላይ ይጨመራል። እንደ ድል ይቆጠራል፤ እንደገና ይስባሉ። እንደ ሌሎቹ ሁሉ ሊታለፍ አይችልም። በኋላ የላይኛውን ካርታዎን የወሰደ ቁልሉን በሙሉ ይወስዳል።",mdebL:"መደብ",iNone:"የሚወሰድ የለም",iHint:"ፍንጭ",iHow:"ተመሳሳዩን እርስዎ ያገኛሉ፦ ካርታዎ የሚወስዳቸውን የወጥ ካርታዎች (ተመሳሳይ ቁጥር ወይም ድምራቸው የሚሆኑ) ይንኩ፣ ከዚያ «ውሰድ» ይንኩ። የሌላ ተጫዋች መደብ የላይኛው ተመሳሳይ ከሆነ መደቡን ይንኩና «ግፈፍ» ይንኩ። ከራስዎ መደብ የላይኛው ጋር ከተመሳሰለ «አጠጣ» ይንኩ። ኮምፒውተሩ እያንዳንዱን እንቅስቃሴ ይፈትሻል።",iDrawSt:n=>`${n}፦ ለመሳብ በክቡ ውስጥ ያለውን ማንኛውንም የተገለበጠ ካርታ ይንኩ`,iCapSt:n=>`${n}፦ ካርታዎ የሚወስደውን ሁሉ ያግኙ፣ ከዚያ «ውሰድ» ይንኩ`,iOtherSt:n=>`${n} {እየተጫወተ|እየተጫወተች} ነው…`,iDrewL:c=>`የተሳበው ካርታ፦ ${c}`,iGainL:n=>`በዚህ ተራ ያሸነፉት፦ ${n} ካርታ`,iEmpty:"ወጡ ባዶ ነው",iePick:"መጀመሪያ የሚወስዷቸውን ካርታዎች ይንኩ።",ieSum:"እነዚህ የወጥ ካርታዎች አይሆኑም። እያንዳንዱ ቡድን ከካርታዎ ጋር ተመሳሳይ ወይም ድምሩ እኩል መሆን አለበት።",ieTop:"ያ የመደብ የላይኛው ካርታ ከካርታዎ ጋር አይመሳሰልም።",ieMore:"ካርታዎ የሚወስደው ገና አለ። እንደገና ይመልከቱ ወይም «ፍንጭ» ይንኩ።",iHintNone:"የሚወሰድ ነገር የለም። «የሚወሰድ የለም» ይንኩ።",iHintShow:"በአረንጓዴ የተከበቡትን ካርታዎች ይመልከቱ።",iJoker:n=>`ጆከር! ${n} ወጡን በሙሉ {ወሰደ|ወሰደች}።`,iJokerPile:(n,o)=>`ጆከር በጆከር! ${n} የ${o}ን ካርታዎች በሙሉ {ወሰደ|ወሰደች}።`,iLast:n=>`የመጨረሻ ካርታ! ${n} ወጡ ውስጥ የቀረውን ሁሉ {ወሰደ|ወሰደች}።`,iTook:(n,k)=>`${n} ${k} ካርታ {አሸነፈ፤ እንደገና ይስባል|አሸነፈች፤ እንደገና ትስባለች}።`,iMiss:n=>`የ${n} ካርታ ወጡ ውስጥ ገባ።`,iWins:n=>`${n} በብዙ ካርታ {አሸነፈ|አሸነፈች}!`,iTie:"እኩል ሆነ፤ በዚህ ጊዜ አሸናፊ የለም።",svice:"የሴካ ቫይሶች",srounds:"የሴካ ዙሮች",histSWin:"ሴካ · ዙሩን አሸነፈ",histSVice:"ሴካ · በቫይስ አሸነፈ",kGo:"ያልተጨረሰ ጨዋታ፤ ካቆማችሁበት ቀጥሉ",kNew:"ከኮምፒውተሩ ወይም እርስ በርስ",
   howMany:"ስንት ተጫዋቾች ይጫወታሉ?",seatL:n=>`ቦታ ${n}`,ipad:"ኮምፒውተር",lvlL:"ኮምፒውተሩ ምን ያህል ጠንካራ ይሁን?",easy:"ቀላል",medium:"መካከለኛ",hard:"ከባድ",
   rulesL:"ኮንከር እንዴት ይጫወታል",rulesS:"ሴካ እንዴት ይጫወታል",
   r1:"ለ2 ተጫዋች አንድ ካርታ ከ2 ጆከር ጋር፣ ለ3 ወይም 4 ሁለት ካርታ። ሁሉም 13 ካርታ ያገኛል፤ አዳዩ 14 ያገኝና አንዱን በመጣል ይጀምራል።",
   r2:"ትሪስ 3 ካርታ፣ ኳትሪስ ደግሞ 4 ካርታ ነው፦ አንድ ዓይነት ተከታታይ (3♠ 4♠ 5♠) ወይም የተለያየ ዓይነት ያላቸው ተመሳሳይ ቁጥሮች (8♠ 8♥ 8♦)።",
-  r3:"ኤሲ በA-2-3፣ A-2-3-4 እና A-A-A ውስጥ 1፣ በQ-K-A እና J-Q-K-A ውስጥ 11 ነው። J፣ Q እና K 10 ናቸው። ጆከር የሚተካውን ካርታ ዋጋ ይይዛል።",
+  r3:"ኤስ በA-2-3፣ A-2-3-4 እና A-A-A ውስጥ 1፣ በQ-K-A እና J-Q-K-A ውስጥ 11 ነው። J፣ Q እና K 10 ናቸው። ጆከር የሚተካውን ካርታ ዋጋ ይይዛል።",
   r4:"በየተራው፦ ከክምሩ ይሳቡ፣ ከዚያ አንድ ካርታ ይጣሉ። በምትኩ የተጣለውን የላይኛውን ለማንሳት፣ አንዱ እሱን የሚጠቀም፣ ድምራቸው 41 እና ከዚያ በላይ የሆነ ትሪስ እና ኳትሪስ (የሚያስፈልገውን ያህል) ያውርዱ («41 ውረድ»)። ስብስቡ ጆከር ካለው፣ ጆከሩ የትኛውን ካርታ እንደሚወክል ይናገራሉ። ስብስቦቹ ተገልጠው ይቀመጣሉ፤ ከዚያ በኋላ የተጣለውን በፈለጉ ጊዜ ማንሳት ይችላሉ።",
   r5:"ከጣሉ በኋላ 13ቱ ካርታዎችዎ 3 ትሪስ እና 1 ኳትሪስ ከሆኑ ያሸንፋሉ። ከተጣለው ያነሱት ካርታ እጅዎን ከጨረሰ፣ 41 ሳይወርዱ ወዲያውኑ ማሸነፍ ይችላሉ። በመጨረሻ ጆከር ጥለው ካሸነፉ ቫይስ ነው፤ ነጥቡ እጥፍ ይሆናል።",r7:"ገቢ፦ ጠረጴዛው ላይ ካለ ስብስብ (የእርስዎም ሆነ የሌላ) ጋር የሚገጥም ካርታ ነው፤ ለምሳሌ 10♠ ከJ♠ Q♠ K♠ A♠ በፊት። በእጅዎ ውስጥ «ገቢ» የሚል ምልክት አለው። ጨዋታውን የሚጨርስ የመጨረሻ ካርታ ካልሆነ በስተቀር ማንም ገቢ ካርታ መጣል አይችልም። ሲጨርሱ መተግበሪያው ገቢ ካርታዎችዎን ሁሉ ያስገባልዎታል፤ ከዚያ የቀሩት ካርታዎች ማንኛውም ትሪስ እና ኳትሪስ ሊሆኑ ይችላሉ። ጆከር ገቢ አይሆንም፤ የራስዎን ስብስብ ብቻ ያረዝማል።",r6:"41 ካወረዱ በኋላ፣ በሌላ ተጫዋች ስብስብ ውስጥ ጆከሩ የሚወክለው ካርታ በእጅዎ ካለ፣ ካርታዎን ሰጥተው ጆከሩን መውሰድ ይችላሉ።",
   start:"ጨዋታውን ጀምሩ",resume:"ጨዋታውን ቀጥሉ",drawPile:"ክምር",discardPile:"የተጣለ",
-  discardBtn:"ጣል",sbL:"ውጤት",matchL:"ጨዋታው እስከ መቼ",mFree:"ያለ ገደብ",mBo3:"ከ3 ምርጡ",mBo5:"ከ5 ምርጡ",newMatch:"አዲስ ግጥሚያ",matchCheer:"ግጥሚያውን አሸነፉ!",matchWon:(n,m)=>`${n} ከ${m} ምርጡን {አሸነፈ|አሸነፈች}!`,boN:m=>`ከ${m} ምርጡ`,cpuOnlyL:"ከኮምፒውተሩ ጋር ይጫወታሉ።",remoteSoon:"ከቤተሰብና ከጓደኞች ጋር እያንዳንዱ በራሱ ስልክ ወይም ታብሌት መጫወት በቅርብ ቀን ይመጣል።",finQ:"ይህ ካርታ ጨዋታውን ይጨርሳል!",finWhy:v=>`አሁን ማሸነፍ ይችላሉ፤ ወይም ጨዋታውን ቀጥለው ጆከር እንዲመጣልዎ ይጠብቁ፦ ጆከሩን በመጨረሻ ቢጥሉት ${v} ነጥብ የሚያስገኝ ቫይስ ያገኛሉ። ይጠንቀቁ፤ ሌላው ተጫዋች ቀድሞ ሊጨርስ ይችላል።`,finNow:p=>`አሁን ጨርስ (+${p})`,finWait:v=>`ለቫይስ ቀጥል (${v})`,show41:"41 ውረድ",finish:"ጨዋታውን ጨርስ",back:"ተመለስ",jokerQ:"ጆከሩ የትኛውን ካርታ ይወክላል?",totalL:v=>`ድምር፦ ${v} / 41`,skinL:"የካርታ ዓይነት",clothL:"የጠረጴዛ ቀለም",cl_green:"አረንጓዴ",cl_blue:"ሰማያዊ",cl_red:"ቀይ",cl_brown:"ቡናማ",cl_gray:"ግራጫ",cl_purple:"ሐምራዊ",cl_black:"ጥቁር",skTibeb:"ጥበብ",skRed:"ክላሲክ ቀይ",skBlue:"ክላሲክ ሰማያዊ",skGold:"ወርቃማ",stCanWin:"ይህ ካርታ እጅዎን ይጨርሳል! የሚጥሉትን ካርታ መርጠው «ጨዋታውን ጨርስ» ይንኩ፣ ወይም 41 ይውረዱ።",eFinish:"ይህን ቢጥሉ እጅዎ አያልቅም። ሌላ ካርታ ይምረጡ።",ePickLast:"የሚጥሉትን አንድ ካርታ መርጠው «ጨዋታውን ጨርስ» ይንኩ።",swapHint:"ከካርታዎችዎ አንዱ ጠረጴዛው ላይ ካለ ጆከር ጋር ይመሳሰላል። ያንን ካርታ መርጠው በወርቃማ መስመር የተከበበውን ስብስብ ይንኩ፤ ጆከሩን ይወስዳሉ።",swapped:"ጆከሩን ወሰዱ!",logSwap:n=>`${n} ካርታ {ሰጥቶ ጆከር ወሰደ|ሰጥታ ጆከር ወሰደች}።`,putBack:"ካርታውን መልስ",groupMe:"ካርታዎቼን አደራጅ",sortSuit:"በዓይነት አስተካክል",sortRank:"በቁጥር አስተካክል",
+  discardBtn:"ጣል",sbL:"ውጤት",ppBtn:"📜 የጨዋታው ሂደት",ppTitle:"የጨዋታው ሂደት",ppNoteLive:"በዚህ ዙር የተደረጉ እንቅስቃሴዎች በሙሉ። ማንም እንዳያጮልቅ ከክምሩ የተሳቡ ካርታዎች ዙሩ ሲያልቅ ይታያሉ።",ppNoteOver:"ዙሩ አልቋል፦ ከክምሩ የተሳቡትንና በየእጁ የቀሩትን ጨምሮ ሁሉም ካርታዎች ይታያሉ።",ppEmpty:"ገና ምንም እንቅስቃሴ የለም።",ppReport:"✉ ችግር ሪፖርት አድርግ",ppReportHow:"ይህን የጨዋታ ሂደት የያዘ ኢሜይል ይከፍታል። መላክ አለመላክ የእርስዎ ምርጫ ነው።",ppCopied:"የጨዋታው ሂደት ተገልብጧል",matchL:"ጨዋታው እስከ መቼ",mFree:"ያለ ገደብ",mBo3:"ከ3 ምርጡ",mBo5:"ከ5 ምርጡ",newMatch:"አዲስ ግጥሚያ",matchCheer:"ግጥሚያውን አሸነፉ!",matchWon:(n,m)=>`${n} ከ${m} ምርጡን {አሸነፈ|አሸነፈች}!`,boN:m=>`ከ${m} ምርጡ`,cpuOnlyL:"ከኮምፒውተሩ ጋር አንድ ለአንድ ይጫወታሉ።",remoteSoon:"ባለብዙ ተጫዋች ጨዋታ በቅርብ ቀን ይመጣል፦ ከ3–4 ተጫዋቾች ጋርና ከቤተሰብ፣ ከጓደኞች ጋር መጫወት።",finQ:"ይህ ካርታ ጨዋታውን ይጨርሳል!",finWhy:v=>`አሁን ማሸነፍ ይችላሉ፤ ወይም ጨዋታውን ቀጥለው ጆከር እንዲመጣልዎ ይጠብቁ፦ ጆከሩን በመጨረሻ ቢጥሉት ${v} ነጥብ የሚያስገኝ ቫይስ ያገኛሉ። ይጠንቀቁ፤ ሌላው ተጫዋች ቀድሞ ሊጨርስ ይችላል።`,finNow:p=>`አሁን ጨርስ (+${p})`,finWait:v=>`ለቫይስ ቀጥል (${v})`,show41:"41 ውረድ",finish:"ጨዋታውን ጨርስ",back:"ተመለስ",jokerQ:"ጆከሩ የትኛውን ካርታ ይወክላል?",totalL:v=>`ድምር፦ ${v} / 41`,skinL:"የካርታ ዓይነት",clothL:"የጠረጴዛ ቀለም",cl_green:"አረንጓዴ",cl_blue:"ሰማያዊ",cl_red:"ቀይ",cl_brown:"ቡናማ",cl_gray:"ግራጫ",cl_purple:"ሐምራዊ",cl_black:"ጥቁር",skTibeb:"ጥበብ",skRed:"ክላሲክ ቀይ",skBlue:"ክላሲክ ሰማያዊ",skGold:"ወርቃማ",stCanWin:"ይህ ካርታ እጅዎን ይጨርሳል! የሚጥሉትን ካርታ መርጠው «ጨዋታውን ጨርስ» ይንኩ፣ ወይም 41 ይውረዱ።",eFinish:"ይህን ቢጥሉ እጅዎ አያልቅም። ሌላ ካርታ ይምረጡ።",ePickLast:"የሚጥሉትን አንድ ካርታ መርጠው «ጨዋታውን ጨርስ» ይንኩ።",swapHint:"ከካርታዎችዎ አንዱ ጠረጴዛው ላይ ካለ ጆከር ጋር ይመሳሰላል። ያንን ካርታ መርጠው በወርቃማ መስመር የተከበበውን ስብስብ ይንኩ፤ ጆከሩን ይወስዳሉ።",swapped:"ጆከሩን ወሰዱ!",logSwap:n=>`${n} ካርታ {ሰጥቶ ጆከር ወሰደ|ሰጥታ ጆከር ወሰደች}።`,putBack:"ካርታውን መልስ",groupMe:"ካርታዎቼን አደራጅ",sortSuit:"በዓይነት አስተካክል",sortRank:"በቁጥር አስተካክል",
   stDraw:n=>`${n}፣ የእርስዎ ተራ፦ ከክምሩ ይሳቡ ወይም የተጣለውን ያንሱ`,stPlay:n=>`${n}፦ አንድ ካርታ መርጠው «ጣል» ይንኩ`,stFirst:n=>`${n}፦ እርስዎ አዳይ ነዎት። ለመጀመር አንድ ካርታ መርጠው «ጣል» ይንኩ`,
   stShow:n=>`${n}፦ አዲሱን ካርታ ጨምሮ 41 እና ከዚያ በላይ የሚያወጡ ትሪስ እና ኳትሪስ ይምረጡ፣ ከዚያ «41 ውረድ» ይንኩ`,
   stOther:n=>`${n} {እየተጫወተ|እየተጫወተች} ነው…`,counter:v=>`${v} / 41`,opened:"41 ✓",cards:n=>`${n} ካርታ`,
@@ -754,7 +775,7 @@ document.querySelectorAll(".fan").forEach(f=>{[{r:1,s:"S"},{r:13,s:"H"},{j:true}
 
 /* ---------- views ---------- */
 let view="home";
-function show(v){view=v;if(v!=="latlat"&&typeof lTimer!=="undefined")clearTimeout(lTimer);["home","setup","play","injera","latlat","scores"].forEach(n=>$("v-"+n).hidden=n!==v);window.scrollTo(0,0)}
+function show(v){view=v;if(v!=="injera"&&G&&G.tut){G=ls.get(KEY.injera,null);busy=false}if(v!=="latlat"&&typeof lTimer!=="undefined")clearTimeout(lTimer);["home","setup","play","injera","latlat","scores"].forEach(n=>$("v-"+n).hidden=n!==v);window.scrollTo(0,0)}
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{show("home");renderHome()});
 function applyLang(){document.documentElement.lang=lang;
  document.querySelectorAll("[data-t]").forEach(el=>{const v=t(el.dataset.t);if(typeof v==="string")el.textContent=v});
@@ -809,7 +830,7 @@ function openGame(m){activate(m);if(G&&!G.done){playView()}else{show("setup");re
 function playView(){if(mode==="latlat"){show("latlat");renderL();resumeL()}else if(mode==="injera"){show("injera");renderI();resumeI()}else{show("play");render();resumeTurn()}}
 $("goKonker").onclick=()=>openGame("konker");$("goSeka").onclick=()=>openGame("seka");$("goInjera").onclick=()=>openGame("injera");$("goLatlat").onclick=()=>LSOON?openTeaser():openGame("latlat");
 function renderSetup(){const sk=mode==="seka",ij=mode==="injera",ll=mode==="latlat";$("setupTitle").textContent=t(ll?"lTitle":ij?"iTitle":sk?"sekaTitle":"kTitle");$("jkRow").hidden=!sk;$("konkerRules").hidden=sk||ij||ll;$("sekaRules").hidden=!sk;$("injeraRules").hidden=!ij;$("latlatRules").hidden=!ll;
- document.querySelector('#nSeg button[data-n="4"]').hidden=ll&&!CPUONLY;
+ document.querySelector('#nSeg button[data-n="4"]').hidden=ll&&!CPUONLY;if(CPUONLY&&setup.n!==2){setup.n=2;saveSetup()}document.querySelectorAll("#nSeg button").forEach(b=>{const so=CPUONLY&&+b.dataset.n>2;b.disabled=so;b.classList.toggle("soonbtn",so);b.textContent=b.dataset.n+(so?" · "+(lang==="am"?"በቅርብ ቀን":"soon"):"")});
  $("lvlLabel").textContent=t(sk?"lvlLs":"lvlL");$("rulesLabel").textContent=t(ll?"rulesL2":ij?"rulesI":sk?"rulesS":"rulesL");$("s3").textContent=t(setup.level==="easy"?"s3e":"s3h");
  document.querySelectorAll("#jkSeg button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.j==="1")===(setup.jokers!==false))));
  document.querySelectorAll("#nSeg button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===setup.n)));
@@ -829,17 +850,18 @@ function renderSetup(){const sk=mode==="seka",ij=mode==="injera",ll=mode==="latl
   row.appendChild(chips);box.appendChild(row)}
  if(CPUONLY){const nt=document.createElement("p");nt.className="soonnote";nt.innerHTML="<b></b> <span></span>";nt.firstChild.textContent=t("cpuOnlyL");nt.lastChild.textContent=t("remoteSoon");box.appendChild(nt)}
  $("lvlRow").hidden=ij||ll||(!sk&&!setup.seats.slice(0,setup.n-1).includes("cpu"));
- $("resumeBtn").hidden=!(G&&!G.done);renderSkins();renderCloths()}
+ $("resumeBtn").hidden=!(G&&!G.done);$("tutBtn").hidden=!ij;renderSkins();renderCloths()}
 document.querySelectorAll("#nSeg button").forEach(b=>b.onclick=()=>{setup.n=+b.dataset.n;saveSetup();renderSetup()});
 document.querySelectorAll("#jkSeg button").forEach(b=>b.onclick=()=>{setup.jokers=b.dataset.j==="1";saveSetup();renderSetup()});
 document.querySelectorAll("#lvlSeg button").forEach(b=>b.onclick=()=>{setup.level=b.dataset.l;saveSetup();renderSetup()});
 document.querySelectorAll("#matchSeg button").forEach(b=>b.onclick=()=>{setup.match=+b.dataset.m;saveSetup();renderSetup()});
-$("startBtn").onclick=()=>{if(mode==="latlat")newGameL();else if(mode==="injera")newGameI();else newGame();playView()};
+$("startBtn").onclick=()=>{if(mode==="injera"&&!ls.get("iTutDone",false)){startTut();return}if(mode==="latlat")newGameL();else if(mode==="injera")newGameI();else newGame();playView()};
+$("tutBtn").onclick=()=>startTut();
 $("resumeBtn").onclick=()=>playView();
 
 /* ---------- game state ---------- */
 let pend=null;let G=null,sel=new Set(),busy=false,quitArm=false,msg="",msgErr=false;
-const saveG=()=>{if(G)ls.set(KEY[G.game||"konker"],G)};
+const saveG=()=>{if(G&&!G.tut)ls.set(KEY[G.game||"konker"],G)};
 /* anonymous counting (standalone site only): game name, number of players, against the computer or people. Never names. */
 const track=(name,extra)=>{try{if(window.gamesTrack&&G)window.gamesTrack(name,Object.assign({game:G.game||"konker",players:G.seats.length,vs:G.seats.some(x=>x.kind==="cpu")?"ipad":"people"},extra||{}))}catch(e){}};const seka=()=>!!G&&G.game==="seka";
 const needOf=i=>seka()?{t:2,q:1}:kNeed(G.table[i]);
@@ -866,20 +888,20 @@ function newGame(){const seats=[{kind:"human",pid:cur}];for(let k=0;k<setup.n-1;
 function deal(){G.rated=false;kAceHigh=G.aceHigh!==false;const n=G.seats.length,deck=kShuffle(kDeck(n<=2?1:2,G.jokers===false)),hs=seka()?10:13;G.dealer=G.round===0?(G.dealer+1+n)%n:(G.over&&G.over.w!=null?G.over.w:G.dealer);G.round++;
  G.hands=G.seats.map(()=>[]);for(let k=0;k<hs;k++)for(let i=0;i<n;i++)G.hands[(G.dealer+1+i)%n].push(deck.pop());G.hands[G.dealer].push(deck.pop());
  G.table=G.seats.map(()=>[]);G.stock=deck;G.discard=[];G.turn=G.dealer;G.phase="play";G.first=true;G.took=null;G.pre=null;G.newId=null;G.over=null;G.log="";G.jas={};pend=null;
- G.lastHuman=isHuman(G.dealer)?G.dealer:G.seats.findIndex(s=>s.kind!=="cpu");G.handover=humans()>1&&isHuman(G.turn);sel.clear();msg="";saveG()}
-function reshuffle(){if(G.stock.length)return true;if(G.discard.length<=1)return false;const top=G.discard.pop();G.stock=kShuffle(G.discard);G.discard=[top];return true}
+ G.lastHuman=isHuman(G.dealer)?G.dealer:G.seats.findIndex(s=>s.kind!=="cpu");G.handover=humans()>1&&isHuman(G.turn);G.plays=[{k:"deal",s:G.dealer,r:G.round}];sel.clear();msg="";saveG()}
+function reshuffle(){if(G.stock.length)return true;if(G.discard.length<=1)return false;const top=G.discard.pop();G.stock=kShuffle(G.discard);G.discard=[top];plog({k:"shuf"});return true}
 
 /* ---------- turn actions (shared by people and the computer) ---------- */
-function actDraw(){if(!reshuffle()){endRound(null,false);return false}const c=G.stock.pop();G.hands[G.turn].push(c);G.newId=c.id;G.phase="play";G.took=null;G.log=GS("logDraw",G.turn);return true}
-function actTake(){if(!G.discard.length)return false;G.pre={hand:G.hands[G.turn].slice(),discard:G.discard.slice()};const c=G.discard.pop();G.hands[G.turn].push(c);G.newId=c.id;G.took=c.id;
+function actDraw(){if(!reshuffle()){endRound(null,false);return false}const c=G.stock.pop();G.hands[G.turn].push(c);G.newId=c.id;G.phase="play";G.took=null;G.log=GS("logDraw",G.turn);plog({k:"draw",s:G.turn,h:cLab(c)});return true}
+function actTake(){if(!G.discard.length)return false;G.pre={hand:G.hands[G.turn].slice(),discard:G.discard.slice()};const c=G.discard.pop();G.hands[G.turn].push(c);G.newId=c.id;G.took=c.id;plog({k:"take",s:G.turn,c:cLab(c)});
  G.phase=opened(G.turn)?"play":"show";if(G.phase==="play")G.log=GS("logTakeO",G.turn);return true}
-function actPutBack(){if(!G.pre)return;G.hands[G.turn]=G.pre.hand;G.discard=G.pre.discard;G.pre=null;G.took=null;G.newId=null;G.phase="draw"}
+function actPutBack(){if(!G.pre)return;{const c=G.hands[G.turn].find(x=>x.id===G.took);plog({k:"back",s:G.turn,c:cLab(c)})}G.hands[G.turn]=G.pre.hand;G.discard=G.pre.discard;G.pre=null;G.took=null;G.newId=null;G.phase="draw"}
 const jas=()=>G.jas||(G.jas={});
 function asOf(g,c){const info=kMeld(g,true);return jas()[c.id]||(info&&info.as[c.id])||null}
 function actShow(groups,asList){asList=asList||[];const ids=new Set([].concat(...groups).map(c=>c.id));G.hands[G.turn]=G.hands[G.turn].filter(c=>!ids.has(c.id));
  const order=(g,as)=>{const m=kMeld(g);as=as||m.as;Object.keys(as).forEach(k=>jas()[k]=as[k]);if(m.type==="set")return m.order.map(id=>g.find(c=>c.id===id));
   const rk=c=>c.j?as[c.id].r:c.r,hi=g.some(c=>rk(c)===13)&&g.some(c=>rk(c)===1);return g.slice().sort((x,y)=>{const u=rk(x)===1&&hi?14:rk(x),v=rk(y)===1&&hi?14:rk(y);return u-v})};
- G.table[G.turn]=groups.map((g,i)=>order(g,asList[i]));G.phase="play";G.log=GS("logTake",G.turn)}
+ G.table[G.turn]=groups.map((g,i)=>order(g,asList[i]));G.phase="play";G.log=GS("logTake",G.turn);plog({k:"show",s:G.turn,g:G.table[G.turn].map(gLab)})}
 /* show a group in order: runs low to high (ace after the king in Q-K-A), sets by suit ♠ ♥ ♦ ♣; a joker sits where the card it stands for would.
    Only changes how the group is drawn, never the group itself. */
 function ordG(g){const m=kMeld(g,true);if(!m)return g;const as=c=>c.j?asOf(g,c):null;
@@ -891,7 +913,7 @@ function ordG(g){const m=kMeld(g,true);if(!m)return g;const as=c=>c.j?asOf(g,c):
 /* jokers on other players' table groups that card c could replace */
 function swapsFor(me,c){if(!c||c.j||!opened(me))return[];const out=[];G.table.forEach((gs,o)=>{if(o===me)return;gs.forEach((g,gi)=>g.forEach(x=>{if(!x.j)return;const a=asOf(g,x);if(a&&a.r===c.r&&a.s===c.s)out.push({o,gi,jid:x.id})}))});return out}
 function actSwap(me,cid,sw){const g=G.table[sw.o][sw.gi],k=g.findIndex(x=>x.id===sw.jid),c=G.hands[me].find(x=>x.id===cid);if(k<0||!c)return false;
- const jk=g[k];g[k]=c;delete jas()[jk.id];G.hands[me]=G.hands[me].filter(x=>x.id!==cid).concat([jk]);G.newId=jk.id;G.log=GS("logSwap",me);return true}
+ const jk=g[k],ja=asOf(g,jk);plog({k:"swap",s:me,o:sw.o,c:cLab(c),j:ja?RL(ja.r)+(ja.s?SYM[ja.s]:""):"🃏"});g[k]=c;delete jas()[jk.id];G.hands[me]=G.hands[me].filter(x=>x.id!==cid).concat([jk]);G.newId=jk.id;G.log=GS("logSwap",me);G.swapBy=me;return true}
 /* discard; returns an error key, or null */
 /* the table with every declared joker fixed to the card it stands for */
 function fixedTables(){return G.table.map(gs=>gs.map(g=>g.map(c=>{if(!c.j)return c;const a=asOf(g,c);return a&&a.s?{id:c.id,r:a.r,s:a.s,j:false,fx:true}:c})))}
@@ -905,17 +927,18 @@ function gebiBlocked(c,me){if(!isGebi(c))return false;const h=G.hands[me];return
 const canWait=c=>!!c&&G.jokers!==false&&G.phase==="play"&&!c.j&&!isGebi(c);
 function actDiscard(id,keepPlaying){const me=G.turn,h=G.hands[me],c=h.find(x=>x.id===id);if(!c)return"eOne";
  if(G.took===id)return"eSameCard";const rest=h.filter(x=>x.id!==id);
- let win=finishWith(rest,me);if(win&&keepPlaying&&canWait(c))win=null;
+ let win=finishWith(rest,me);const held=!!(win&&keepPlaying&&canWait(c));if(held)win=null;
  if(G.phase==="show"&&!win)return"eShowFirst";
  if(!win&&gebiBlocked(c,me))return"eGebi";
- G.hands[me]=rest;G.discard.push(c);G.first=false;G.took=null;G.pre=null;G.newId=null;G.log=GS("logDisc",me);
+ G.hands[me]=rest;G.discard.push(c);G.first=false;G.took=null;G.pre=null;G.newId=null;G.log=(G.swapBy===me&&!isHuman(me)?GS("logSwap",me)+" ":"")+GS("logDisc",me);delete G.swapBy;plog({k:"disc",s:me,c:cLab(c),held});
  if(win){let ins=[];if(win.tables){const byId={};G.table.forEach(gs=>gs.forEach(g=>g.forEach(x=>byId[x.id]=x)));rest.forEach(x=>byId[x.id]=x);
    G.table=win.tables.map(gs=>gs.map(g=>g.map(x=>byId[x.id]||x)));ins=win.ins.map(x=>x.id)}
+  {const byId={};G.table.forEach(gs=>gs.forEach(g=>g.forEach(x=>byId[x.id]=x)));plog({k:"fin",s:me,vice:!!c.j,ins:ins.map(id=>cLab(byId[id]))})}
   G.hands[me]=[];endRound(me,!!c.j,win.groups,ins);return null}
  nextTurn();return null}
 function nextTurn(){const n=G.seats.length;G.turn=(G.turn+1)%n;G.phase="draw";G.took=null;sel.clear();msg="";
  if(isHuman(G.turn)){G.handover=humans()>1&&G.turn!==G.lastHuman;G.lastHuman=G.turn}saveG()}
-function endRound(w,vice,groups,ins){G.over={w,vice,groups:groups||null,ins:ins||[]};addScore(w,vice?2:1);track("round-end",{result:w==null?"no-winner":G.seats[w].kind==="cpu"?"ipad":"player",vice:vice?"yes":"no",gebi:ins&&ins.length?"yes":"no"});G.phase="over";
+function endRound(w,vice,groups,ins){if(w==null)plog({k:"none"});plog({k:"left",hands:G.hands.map(h=>sortHand(h,"suit").map(cLab))});G.over={w,vice,groups:groups||null,ins:ins||[]};addScore(w,vice?2:1);track("round-end",{result:w==null?"no-winner":G.seats[w].kind==="cpu"?"ipad":"player",vice:vice?"yes":"no",gebi:ins&&ins.length?"yes":"no"});G.phase="over";
  G.seats.forEach((s,i)=>{if(s.kind==="cpu")return;const p=players[s.pid];if(seka())p.sRounds=(p.sRounds||0)+1;else p.kRounds=(p.kRounds||0)+1;const d=dayStr();if(!p.days.includes(d))p.days.push(d);
   if(i===w){const sk=seka(),pts=sk?(vice?40:20):(vice?80:40);p.pts+=pts;if(sk){p.sWins=(p.sWins||0)+1;if(vice)p.sVice=(p.sVice||0)+1}else{p.kWins=(p.kWins||0)+1;if(vice)p.kVice=(p.kVice||0)+1}p.hist.unshift({d,v:vice?1:0,pts,g:sk?"s":"k"});p.hist=p.hist.slice(0,30)}saveP(s.pid)});
  saveG();if(w!=null&&isHuman(w)){const pp=seka()?(vice?40:20):(vice?80:40);setTimeout(()=>cheer(GS("wins",w),vice?t("vice"):"",pp),600)}}
@@ -939,7 +962,7 @@ async function cpuTurn(){busy=true;const g0=G;const me=G.turn,lvl=G.level;render
   if(plan){actTake();if(plan.open)actShow(plan.open.groups)}else if(!actDraw()){busy=false;render();return}
   saveG();render();await wait(700);if(G!==g0){busy=false;return}}
  if(G.phase!=="play"&&G.phase!=="show"){busy=false;return}
- const h=G.hands[me],need=needOf(me);if(G.phase==="play"&&opened(me)&&!(lvl==="easy"&&Math.random()<.5)){let again=true;while(again){again=false;for(const c of G.hands[me]){const sw=swapsFor(me,c);if(sw.length){actSwap(me,c.id,sw[0]);again=true;saveG();render();await wait(700);if(G!==g0){busy=false;return}break}}}}
+ const h=G.hands[me],need=needOf(me);if(G.phase==="play"&&opened(me)&&true){let again=true;while(again){again=false;for(const c of G.hands[me]){const sw=swapsFor(me,c);if(sw.length){actSwap(me,c.id,sw[0]);again=true;saveG();render();await wait(700);if(G!==g0){busy=false;return}break}}}}
  const wins=winDiscards(G.hands[me],need,0,G.took);
  let d=wins.length?(wins.find(c=>c.j)||wins[0]):bestDiscard(G.hands[me],need,lvl,G.took);
  if(G.phase==="show"&&!wins.length){actPutBack();actDraw();d=bestDiscard(G.hands[me],need,lvl,null)}
@@ -958,7 +981,7 @@ function groupHand(i){const h=G.hands[i],need=needOf(i);const cv=kCover(h,Math.m
 
 /* ---------- rendering ---------- */
 const viewer=()=>isHuman(G.turn)?G.turn:G.lastHuman;
-function render(){if(!G)return;renderScore("sbK");const n=G.seats.length,V=viewer(),myTurn=isHuman(G.turn)&&!busy&&G.phase!=="over";
+function render(){if(!G)return;renderScore("sbK");if(!$("plays").hidden)renderPlays();const n=G.seats.length,V=viewer(),myTurn=isHuman(G.turn)&&!busy&&G.phase!=="over";
  $("roundTag").textContent=t(seka()?"sekaTitle":"kTitle")+" · "+L().round(G.round);
  $("handover").hidden=!(G.handover&&myTurn);$("hand").hidden=G.phase==="over"&&G.over.w===V;if(G.handover&&myTurn){$("hoTitle").textContent=GS("passTo",G.turn);$("hoSub").textContent=t("passSub")}
  // other players
@@ -1114,7 +1137,10 @@ async function tPlay(run){let k=0;const st=$("tStage");
 function openTeaser(){$("teaser").hidden=false;tRun++;tPlay(tRun);$("tClose").focus();
  try{if(window.gamesTrack)window.gamesTrack("game-preview",{game:"latlat"})}catch(e){}}
 function closeTeaser(){tRun++;$("teaser").hidden=true;$("tStage").innerHTML=""}
-$("tClose").onclick=closeTeaser;$("teaser").addEventListener("click",e=>{if(e.target.id==="teaser")closeTeaser()});
+$("tClose").onclick=closeTeaser;
+$("playsBtn").onclick=openPlays;$("playsClose").onclick=closePlays;$("playsReport").onclick=sendReport;
+$("plays").addEventListener("click",e=>{if(e.target.id==="plays")closePlays()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("plays").hidden)closePlays()});$("teaser").addEventListener("click",e=>{if(e.target.id==="teaser")closeTeaser()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("teaser").hidden)closeTeaser()});
 if(LSOON&&location.hash==="#latlat")setTimeout(openTeaser,300);window.addEventListener("hashchange",()=>{if(LSOON&&location.hash==="#latlat")openTeaser()});
 
@@ -1197,6 +1223,51 @@ $("lAgainBtn").onclick=()=>{if(G.matchW!=null)newMatch();dealL();renderL();lAuto
 $("lChangeBtn").onclick=()=>{G.done=true;saveG();show("setup");renderSetup()};
 $("lQuitBtn").onclick=()=>{if(!lQuitArm){lQuitArm=true;renderL();setTimeout(()=>{lQuitArm=false;if(view==="latlat")renderL()},3000);return}lQuitArm=false;clearTimeout(lTimer);G.done=true;saveG();show("setup");renderSetup()};
 
+/* ---------- play-by-play (Konker and Seka) ----------
+   Every move is written down as it happens. While the round is in play the list shows only what everyone at a real table could see;
+   the cards drawn from the pile, a hand held back for a Vice, and the cards left in each hand are shown once the round is over. */
+const REPORT_TO="kartagames@habeshacardgames.com";
+const cLab=c=>c?(c.j?"🃏":RL(c.r)+SYM[c.s]):"?";
+const gLab=g=>"["+ordG(g).map(c=>{if(!c.j)return cLab(c);const a=asOf(g,c);return a?"🃏="+RL(a.r)+(a.s?SYM[a.s]:""):"🃏"}).join(" ")+"]";
+function plog(e){if(!G)return;const p=G.plays||(G.plays=[]);p.push(e);if(p.length>500)p.splice(1,p.length-500)}
+function ppText(e,full){const am=lang==="am",n=i=>seatName(i),g=i=>seatG(i);
+ const T2={
+  deal:()=>am?gx(`ዙር ${e.r}፦ ${n(e.s)} {አደለ|አደለች}፤ ተጨማሪውን ካርታ {ያዘ|ያዘች}።`,g(e.s)):`Round ${e.r}: ${n(e.s)} deals and starts with the extra card.`,
+  draw:()=>am?gx(full?`${n(e.s)} ከክምሩ ${e.h} {ሳበ|ሳበች}።`:`${n(e.s)} ከክምሩ {ሳበ|ሳበች}።`,g(e.s)):(full?`${n(e.s)} drew ${e.h} from the pile.`:`${n(e.s)} drew from the pile.`),
+  shuf:()=>am?"የተጣሉት ካርታዎች ተበውዘው አዲስ ክምር ሆኑ።":"The discard pile was shuffled into a new draw pile.",
+  take:()=>am?gx(`${n(e.s)} የተጣለውን ${e.c} {አነሳ|አነሳች}።`,g(e.s)):`${n(e.s)} took ${e.c} from the discard pile.`,
+  back:()=>am?gx(`${n(e.s)} ${e.c} {መለሰ|መለሰች}።`,g(e.s)):`${n(e.s)} put ${e.c} back.`,
+  show:()=>am?gx(`${n(e.s)} 41 {ወረደ|ወረደች}፦ ${e.g.join(" ")}`,g(e.s)):`${n(e.s)} showed 41: ${e.g.join(" ")}`,
+  swap:()=>am?gx(`${n(e.s)} ${e.c} {ሰጥቶ|ሰጥታ} ከ${n(e.o)} ቡድን ጆከሩን (${e.j}) {ወሰደ|ወሰደች}።`,g(e.s)):`${n(e.s)} gave ${e.c} and took the joker (${e.j}) from ${n(e.o)}'s group.`,
+  disc:()=>(am?gx(`${n(e.s)} ${e.c} {ጣለ|ጣለች}።`,g(e.s)):`${n(e.s)} discarded ${e.c}.`)+(full&&e.held?(am?gx(" {እጁ ተጠናቆ ለቫይስ እየጠበቀ ነበር።|እጇ ተጠናቆ ለቫይስ እየጠበቀች ነበር።}",g(e.s)):" (Their hand was already finished: waiting for a Vice.)"):""),
+  fin:()=>am?gx(`${n(e.s)} ዙሩን {ጨረሰ|ጨረሰች}`+(e.vice?"፤ በቫይስ (ጆከሩን በመጨረሻ በመጣል)":"")+(e.ins&&e.ins.length?`፤ ${e.ins.join(" ")} ገቢ ሆኖ`:"")+"።",g(e.s))
+           :`${n(e.s)} finished the round`+(e.vice?" with a Vice (a joker as the last card)":"")+(e.ins&&e.ins.length?`, adding ${e.ins.join(" ")} to groups on the table (ገቢ)`:"")+".",
+  none:()=>am?"ክምሩ አለቀ። በዚህ ዙር አሸናፊ የለም።":"The draw pile ran out. No winner this round.",
+  left:()=>e.hands.map((h,i)=>h.length?(am?`የ${n(i)} ቀሪ ካርታዎች፦ ${h.join(" ")}`:`${n(i)}'s cards left: ${h.join(" ")}`):(am?`${n(i)}፦ ካርታ አልቀረም`:`${n(i)}: no cards left`)).join("\n")};
+ return (T2[e.k]||(()=>""))()}
+const roundOver=()=>G&&G.phase==="over";
+function playLines(full){return (G&&G.plays||[]).filter(e=>full||e.k!=="left").map(e=>ppText(e,full)).filter(Boolean)}
+function renderPlays(){const box=$("plays");if(box.hidden||!G)return;const full=roundOver();
+ $("playsSub").textContent=L().round(G.round)+" · "+t(seka()?"sekaTitle":"kTitle");$("playsNote").textContent=t(full?"ppNoteOver":"ppNoteLive");
+ const ol=$("playsList");ol.innerHTML="";const lines=playLines(full);
+ if(!lines.length){const li=document.createElement("li");li.className="muted";li.textContent=t("ppEmpty");ol.appendChild(li)}
+ lines.forEach(s=>s.split("\n").forEach((x,k)=>{const li=document.createElement("li");if(k)li.className="sub";li.textContent=x;ol.appendChild(li)}));
+ const wrap=$("playsWrap");wrap.scrollTop=wrap.scrollHeight}
+function openPlays(){$("plays").hidden=false;renderPlays();$("playsClose").focus()}
+function closePlays(){$("plays").hidden=true}
+/* the report: copied to the clipboard and placed in an email the player chooses to send */
+function reportText(){const full=roundOver(),am=lang==="am",s=G.seats.length;
+ const head=[(window.APPCFG&&APPCFG.store?"Habesha Card Games":"Family Card Games")+" · problem report",
+  "Game: "+(seka()?"Seka":"Konker")+" · round "+G.round+" · "+s+" players · level "+(G.level||"-")+(seka()?" · jokers "+(G.jokers===false?"off":"on"):"")+" · "+(G.match?"best of "+G.match:"free play"),
+  "Date: "+new Date().toLocaleString()+" · language "+(am?"am":"en")+(full?"":" · (round still in play: cards drawn from the pile are not shown)"),"",
+  am?"ምን ችግር ተፈጠረ (እባክዎ እዚህ ይጻፉ)፦":"What went wrong (please write here):","","","— Play-by-play —"];
+ return head.concat(playLines(full)).join("\n")}
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){try{const ta=document.createElement("textarea");ta.value=s;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e2){return false}}}
+async function sendReport(){if(!G)return;const txt=reportText(),copied=await copyText(txt);
+ const subj=encodeURIComponent((seka()?"Seka":"Konker")+" · problem report"),short=txt.length<1700;
+ const body=encodeURIComponent(short?txt:(lang==="am"?"ምን ችግር ተፈጠረ፦\n\n\n(የጨዋታው ሂደት ተገልብጧል። እባክዎ እዚህ ይለጥፉት።)\n":"What went wrong:\n\n\n(The play-by-play was copied. Please paste it here.)\n"));
+ if(copied)toast(t("ppCopied"));location.href="mailto:"+REPORT_TO+"?subject="+subj+"&body="+body}
+
 /* ---------- 👍 / 👎 after a round (public site only: needs the anonymous counter, and counting switched on) ---------- */
 const canRate=()=>!!(window.gamesTrack&&window.gamesCounting&&!window.gamesCounting.off());
 function renderRate(){document.querySelectorAll("[data-rate]").forEach(box=>{box.hidden=!(G&&G.phase==="over"&&canRate()&&!G.rated)})}
@@ -1255,7 +1326,7 @@ function dealI(){G.rated=false;const n=G.seats.length;let deck=kShuffle(kDeck(n<
  const wot=[];while(wot.length<4){const c=deck.pop();if(c.j)deck.splice(Math.floor(Math.random()*(deck.length+1)),0,c);else wot.push(c)}
  G.wot=wot;G.circle=deck;G.piles=G.seats.map(()=>[]);G.turn=G.first;G.phase="draw";G.drawn=null;G.gain=[];G.watered=false;G.last=false;G.log="";G.over=null;
  pickW.clear();pickO.clear();hintW.clear();hintO.clear();imsg="";saveG()}
-function iDraw(slot){const c=G.circle[slot];if(!c)return;G.circle[slot]=null;G.drawn=c;G.gain=[];G.watered=false;G.phase="capture";G.last=G.circle.every(x=>!x);G.log="";
+function iDraw(slot){if(G.tut)tutSwap(slot);const c=G.circle[slot];if(!c)return;G.circle[slot]=null;G.drawn=c;G.gain=[];G.watered=false;G.phase="capture";G.last=G.circle.every(x=>!x);G.log="";
  pickW.clear();pickO.clear();hintW.clear();hintO.clear();
  if(c.j){G.gain.push(...G.wot);G.wot=[];G.log=GS("iJoker",G.turn);
   iOwners(c).forEach(o=>{G.piles[o].forEach(st=>G.gain.push(...st));G.piles[o]=[];G.log=GS("iJokerPile",G.turn,seatName(o))});
@@ -1286,10 +1357,35 @@ async function cpuTurnI(){if(busy)return;busy=true;const g0=G;
    if(b.groups.length||b.owners.length){b.groups.forEach(g=>g.forEach(k=>hintW.add(G.wot[k].id)));b.owners.forEach(o=>hintO.add(o));renderI();await wait(1200);if(G!==g0){busy=false;return}
     iTake([].concat(...b.groups).map(k=>G.wot[k].id),b.owners)}else{iSettle(false);saveG()}renderI();await wait(500);if(G!==g0){busy=false;return}}}
  busy=false;renderI()}
-function resumeI(){if(!G||G.game!=="injera"||G.phase==="over"||busy||view!=="injera")return;if(!isHuman(G.turn))cpuTurnI()}
+function resumeI(){if(!G||G.game!=="injera"||G.phase==="over"||busy||view!=="injera")return;if(!isHuman(G.turn))cpuTurnI();else iAutoCheck()}
+/* the drawn card can take nothing at all: say so, then put it on the ወጥ by itself after a short pause */
+let iAuto=null;
+function iAutoCheck(){if(!G||G.game!=="injera"||G.phase!=="capture"||!isHuman(G.turn)||busy||G.gain.length||G.watered||iMore())return;
+ const g0=G,d=G.drawn;imsg=t("iNothing");imsgErr=false;renderI();clearTimeout(iAuto);
+ iAuto=setTimeout(()=>{if(G!==g0||G.drawn!==d||G.phase!=="capture"||view!=="injera"||iMore())return;imsg="";iSettle(false);saveG();renderI();resumeI()},G.tut?4000:1800)}
+/* ---------- practice round: a scripted first round with a coach ---------- */
+const TUT_N=8;
+function startTut(){const d=kDeck(1),f=(s,r)=>d.find(c=>!c.j&&c.s===s&&c.r===r);
+ const wot=[f("C",7),f("D",4),f("C",5),f("H",12)],seq=[f("H",7),f("S",9),f("D",13),f("S",13),f("C",3),f("H",13),f("C",13),d.find(c=>c.j)];
+ G={tut:true,tutI:0,tutIntro:true,tutSeq:seq.map(c=>c.id),rated:true,match:0,score:[0,0],game:"injera",seats:[{kind:"human",pid:cur},{kind:"cpu"}],round:1,first:0,done:false,
+  wot,circle:kShuffle(d.filter(c=>!wot.includes(c))),piles:[[],[]],turn:0,phase:"draw",drawn:null,gain:[],watered:false,last:false,log:"",over:null};
+ pickW.clear();pickO.clear();hintW.clear();hintO.clear();imsg="";iQuitArm=false;track("practice-start");show("injera");renderI()}
+function tutSwap(slot){const id=G.tutSeq[G.tutI];if(id!=null){const j=G.circle.findIndex(c=>c&&c.id===id);if(j>=0&&j!==slot){const x=G.circle[slot];G.circle[slot]=G.circle[j];G.circle[j]=x}}G.tutI++}
+function tutFinish(how){ls.set("iTutDone",true);track("practice-end",{how});clearTimeout(iAuto);busy=false;G=ls.get(KEY.injera,null);newGameI();playView()}
+function renderTut(){document.querySelectorAll(".tutglow").forEach(e=>e.classList.remove("tutglow"));const box=$("iCoach");box.hidden=!(G&&G.tut);if(box.hidden)return;
+ const end=G.tutI>=TUT_N&&G.phase!=="capture",cpu=G.seats.findIndex(s=>s.kind==="cpu");let k;
+ if(G.tutIntro)k="tut0";else if(end)k="tutEnd";else if(!isHuman(G.turn)||busy)k="tutCpu";
+ else if(G.phase==="draw")k={0:"tutDraw1",1:"tutDraw2",2:"tutDraw3",5:"tutDraw4",6:"tutDraw5",7:"tutDraw6"}[G.tutI];else k={1:"tutC1",2:"tutC2",3:"tutC3",6:"tutC4",7:"tutC5"}[G.tutI];
+ const v=k?L()[k]:"";$("iCoachT").textContent=typeof v==="function"?v(seatName(cpu)):(v||"");
+ const ct=$("iCoachT"),tx=ct.textContent;ct.innerHTML=tx.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]).replace(/[♥♦]/g,m=>`<span class="red">${m}\uFE0E</span>`).replace(/[♠♣]/g,m=>m+"\uFE0E");
+ $("tutBtns").hidden=!(G.tutIntro||end);$("tutNext").hidden=!G.tutIntro;$("tutReal").hidden=!end;$("tutAgain").hidden=!end;$("tutSkip").hidden=end;
+ const glow=e=>e&&e.classList.add("tutglow");
+ if(G.tutIntro||end||!isHuman(G.turn)||busy)return;
+ if(G.phase==="draw")glow($("ring"));else{const b=iBest();if(b.water)glow($("iWaterBtn"));else if(b.owners.length)glow($("iGrabBtn"));else if(b.groups.length)glow($("iTakeBtn"))}}
 const cName=c=>c.j?"Joker":RL(c.r)+SYM[c.s]+"︎";
-function renderI(){if(!G||G.game!=="injera")return;renderScore("sbI");const myTurn=isHuman(G.turn)&&!busy&&G.phase!=="over",cap=myTurn&&G.phase==="capture";
- $("iTag").textContent=t("iTitle")+" · "+L().round(G.round);
+function renderI(){if(!G||G.game!=="injera")return;renderScore("sbI");$("sbI").hidden=!!G.tut;const tutStop=!!G.tut&&(G.tutIntro||G.tutI>=TUT_N);const myTurn=isHuman(G.turn)&&!busy&&G.phase!=="over"&&!(tutStop&&G.phase==="draw"),cap=myTurn&&G.phase==="capture";
+ if(G.tut&&cap&&!hintW.size&&!hintO.size&&!pickW.size&&!pickO.size){const b=iBest();if(b.water)hintO.add(G.turn);b.owners.forEach(o=>hintO.add(o));b.groups.forEach(g=>g.forEach(k=>hintW.add(G.wot[k].id)))}
+ $("iTag").textContent=G.tut?t("tutTitle"):t("iTitle")+" · "+L().round(G.round);
  // players and their መደብ
  const pb=$("iPlayers");pb.innerHTML="";
  G.seats.forEach((s,o)=>{const tp=iTop(o),canPick=cap&&o!==G.turn&&tp;const box=document.createElement(canPick?"button":"div");if(canPick)box.type="button";
@@ -1302,7 +1398,7 @@ function renderI(){if(!G||G.game!=="injera")return;renderScore("sbI");const myTu
  G.circle.forEach((c,i)=>{if(!c)return;const a=360*i/N,rad=a*Math.PI/180;const b=cardEl(null,{back:true});const el=document.createElement("button");el.type="button";
   el.className="card back slot";el.dataset.slot=i;el.style.setProperty("--cw",cw+"px");el.style.left=(50+43*Math.cos(rad)).toFixed(2)+"%";el.style.top=(50+43*Math.sin(rad)).toFixed(2)+"%";
   el.style.transform="translate(-50%,-50%) rotate("+(a+90).toFixed(1)+"deg)";el.disabled=!(myTurn&&G.phase==="draw");el.setAttribute("aria-label","Face-down card");
-  el.onclick=()=>{if(!(isHuman(G.turn)&&G.phase==="draw"&&!busy))return;iDraw(i);imsg="";renderI();resumeI()};ring.insertBefore(el,ring.firstChild)});
+  el.onclick=()=>{if(!(isHuman(G.turn)&&G.phase==="draw"&&!busy)||(G.tut&&(G.tutIntro||G.tutI>=TUT_N)))return;iDraw(i);imsg="";renderI();resumeI()};ring.insertBefore(el,ring.firstChild)});
  // the ወጥ
  const wb=$("wot");wb.innerHTML="";wb.className="wot"+(G.wot.length>18?" lots":G.wot.length>9?" many":"");
  if(!G.wot.length){const e=document.createElement("div");e.className="empty";e.textContent=t("iEmpty");wb.appendChild(e)}
@@ -1314,7 +1410,7 @@ function renderI(){if(!G||G.game!=="injera")return;renderScore("sbI");const myTu
  const m=$("iMsg");m.textContent=imsg||G.log||"";m.className="msg "+(imsg&&imsgErr?"err":"log");
  ["iTakeBtn","iNoneBtn","iHintBtn","iWaterBtn","iGrabBtn"].forEach(id=>$(id).hidden=!cap);$("iGrabBtn").hidden=!cap||!G.seats.some((_,o)=>o!==G.turn&&iTop(o));$("iWaterBtn").disabled=!!G.watered;
  $("iQuitBtn").textContent=iQuitArm?t("quitC"):t("quit");$("iOver").hidden=G.phase!=="over";if(G.phase==="over")matchUI("iOver","iAgainBtn");renderRate();
- if(G.phase==="over"){const o=G.over;$("iOverTitle").textContent=o.w==null?t("iTie"):GS("iWins",o.w);$("iOverSub").textContent=G.seats.map((_,k)=>seatName(k)+": "+o.counts[k]).join(" · ")}}
+ if(G.phase==="over"){const o=G.over;$("iOverTitle").textContent=o.w==null?t("iTie"):GS("iWins",o.w);$("iOverSub").textContent=G.seats.map((_,k)=>seatName(k)+": "+o.counts[k]).join(" · ")}renderTut()}
 const isay=(k)=>{imsg=t(k);imsgErr=true;renderI()};
 /* ውሰድ: cards from the ወጥ */
 $("iTakeBtn").onclick=()=>{const d=G.drawn;if(!d)return;if(!pickW.size){isay(pickO.size?"ieUseGrab":"iePick");return}
@@ -1330,6 +1426,8 @@ $("iNoneBtn").onclick=()=>{if(iMore()){isay("ieMore");return}imsg="";iSettle(G.g
 $("iWaterBtn").onclick=()=>{if(!G.drawn)return;if(!iOwnMatch(G.drawn)){isay("ieWater");return}if(!iWater())return;imsg=t("iWateredYou");imsgErr=false;renderI();resumeI()};
 $("iHintBtn").onclick=()=>{const b=iBest();hintW.clear();hintO.clear();if(b.water)hintO.add(G.turn);else if(b.owners.length)hintO.add(b.owners[0]);else if(b.groups.length)b.groups[0].forEach(k=>hintW.add(G.wot[k].id));
  if(!hintW.size&&!hintO.size){isay("iHintNone");return}imsg=t("iHintShow");imsgErr=false;renderI()};
+$("tutNext").onclick=()=>{if(G&&G.tut){G.tutIntro=false;renderI()}};
+$("tutReal").onclick=()=>tutFinish("done");$("tutSkip").onclick=()=>tutFinish("skip");$("tutAgain").onclick=()=>startTut();
 $("iAgainBtn").onclick=()=>{if(G.matchW!=null)newMatch();dealI();renderI();resumeI()};
 $("iChangeBtn").onclick=()=>{G.done=true;saveG();show("setup");renderSetup()};
 $("iQuitBtn").onclick=()=>{if(!iQuitArm){iQuitArm=true;renderI();setTimeout(()=>{iQuitArm=false;if(view==="injera")renderI()},3000);return}iQuitArm=false;G.done=true;saveG();show("setup");renderSetup()};
@@ -1339,5 +1437,68 @@ if(window.APPCFG&&window.APPCFG.store&&!ls.get("namesSet",false)){$("renameBtn")
 })();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})}</script>
+<script>/* "Add to your home screen" — one tap where the browser allows it (Chrome, Edge, Samsung Internet on Android and computers),
+   a short picture guide on iPhone/iPad (Apple allows no one-tap install) and on Mac Safari (File → Add to Dock).
+   Shows only inside an element with id="installSlot", never once the games are installed, and "Not now" hides it for 14 days. */
+(function(){
+ var LATER="games.installLater",dp=null,guideOpen=false;
+ var ua=navigator.userAgent||"",touchMac=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+ var ios=/iPad|iPhone|iPod/.test(ua)||touchMac;
+ var macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR/.test(ua);
+ function standalone(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}catch(e){return false}}
+ function later(){try{return Date.now()-(+localStorage.getItem(LATER)||0)<14*864e5}catch(e){return false}}
+ function lang(){return (document.documentElement.lang||"en").indexOf("am")===0?"am":"en"}
+ var T={
+  en:{t:"Add the games to your home screen",s:"Open them with one tap, like an app. They work without internet too.",b:"Add to home screen",n:"Not now",
+      g:"Add to your home screen",i1:"Tap the Share button",i1b:"the square with an arrow, at the bottom of the screen on iPhone (top right on iPad)",
+      i2:"Scroll down and tap “Add to Home Screen”",i3:"Tap “Add”. The games appear on your home screen.",
+      m1:"In Safari's menu bar, choose File → Add to Dock",m2:"Click “Add”. The games open from your Dock like an app.",c:"Got it"},
+  am:{t:"ጨዋታዎቹን በስልክዎ መነሻ ገጽ ላይ ያስቀምጡ",s:"እንደ መተግበሪያ በአንድ ንክኪ ይከፈታሉ። ያለ ኢንተርኔትም ይሠራሉ።",b:"መነሻ ገጽ ላይ አስቀምጥ",n:"አሁን አይደለም",
+      g:"በመነሻ ገጽዎ ላይ ያስቀምጡ",i1:"«አጋራ» (Share) የሚለውን ቁልፍ ይንኩ",i1b:"ቀስት ያለበት ካሬ፤ በአይፎን ከታች፣ በአይፓድ ከላይ በቀኝ በኩል",
+      i2:"ወደ ታች ሄደው «Add to Home Screen» ይንኩ",i3:"«Add» ይንኩ። ጨዋታዎቹ በመነሻ ገጽዎ ላይ ይታያሉ።",
+      m1:"በሳፋሪ ምናሌ ላይ File → Add to Dock ይምረጡ",m2:"«Add» ይጫኑ። ጨዋታዎቹ ከዶክ እንደ መተግበሪያ ይከፈታሉ።",c:"ገባኝ"}};
+ var SHARE='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11v9h12v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+ var css='.inst{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-radius:18px;border:3px solid #C2902A;background:var(--surface,#FFFDF7);color:var(--ink,#1C2924);margin:4px 0 12px}'+
+  '.inst img{width:56px;height:56px;border-radius:14px;flex:none}.inst .tx{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0}.inst .tx b{font-size:1.1rem}.inst .tx span{color:var(--muted,#58655F)}'+
+  '.inst .bt{display:flex;gap:8px;flex-wrap:wrap}.inst button,.instg button{min-height:52px;padding:8px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:2px solid #1E5E48}'+
+  '.inst .go,.instg .go{background:#1E5E48;color:#fff}.inst .no{background:transparent;color:inherit;border-color:var(--line,#DCCFB4)}'+
+  '.inst button:focus-visible,.instg button:focus-visible{outline:3px solid #C2902A;outline-offset:3px}'+
+  '.instg{position:fixed;inset:0;z-index:90;background:rgba(10,20,16,.6);display:grid;grid-template-columns:minmax(0,520px);justify-content:center;align-items:center;padding:16px}'+
+  '.instg .bx{background:var(--surface,#FFFDF7);color:var(--ink,#1C2924);border:3px solid #C2902A;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}'+
+  '.instg h2{margin:0;font-size:1.4rem}.instg ol{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:12px}'+
+  '.instg li{display:flex;gap:12px;align-items:flex-start}.instg li .n{flex:none;width:34px;height:34px;border-radius:50%;background:#1E5E48;color:#fff;display:grid;place-items:center;font-weight:700}'+
+  '.instg li small{display:block;color:var(--muted,#58655F)}';
+ function addCss(){if(document.getElementById("instCss"))return;var s=document.createElement("style");s.id="instCss";s.textContent=css;document.head.appendChild(s)}
+ function icon(){var l=document.querySelector('link[rel="apple-touch-icon"],link[rel="icon"]');return l?l.getAttribute("href"):""}
+ function canShow(){return !standalone()&&!later()&&!!(dp||ios||macSafari)}
+ function render(){var slot=document.getElementById("installSlot");if(!slot)return;slot.innerHTML="";if(!canShow())return;addCss();var t=T[lang()];
+  var box=document.createElement("div");box.className="inst";box.setAttribute("role","region");box.setAttribute("aria-label",t.t);
+  var ic=icon();if(ic){var im=document.createElement("img");im.src=ic;im.alt="";box.appendChild(im)}
+  var tx=document.createElement("div");tx.className="tx";var b1=document.createElement("b");b1.textContent=t.t;var s1=document.createElement("span");s1.textContent=t.s;tx.appendChild(b1);tx.appendChild(s1);box.appendChild(tx);
+  var bt=document.createElement("div");bt.className="bt";var go=document.createElement("button");go.type="button";go.className="go";go.textContent="⬇ "+t.b;go.onclick=install;
+  var no=document.createElement("button");no.type="button";no.className="no";no.textContent=t.n;no.onclick=function(){try{localStorage.setItem(LATER,String(Date.now()))}catch(e){}render()};
+  bt.appendChild(go);bt.appendChild(no);box.appendChild(bt);slot.appendChild(box)}
+ function install(){if(dp){var e=dp;e.prompt();(e.userChoice||Promise.resolve({})).then(function(r){if(r&&r.outcome==="accepted")dp=null;render()});return}guide()}
+ function guide(){addCss();guideOpen=true;var old=document.getElementById("instGuide");if(old)old.remove();var t=T[lang()];
+  var g=document.createElement("div");g.className="instg";g.id="instGuide";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
+  var steps=ios?[[t.i1+" "+SHARE,t.i1b],[t.i2,""],[t.i3,""]]:[[t.m1,""],[t.m2,""]];
+  g.innerHTML='<div class="bx"><h2></h2><ol></ol><div><button type="button" class="go"></button></div></div>';
+  g.querySelector("h2").textContent=t.g;var ol=g.querySelector("ol");
+  steps.forEach(function(s,i){var li=document.createElement("li");li.innerHTML='<span class="n">'+(i+1)+'</span><span><span class="m"></span><small></small></span>';
+   var m=li.querySelector(".m");if(s[0].indexOf("<svg")>=0){var parts=s[0].split(SHARE);m.textContent=parts[0];m.insertAdjacentHTML("beforeend",SHARE)}else m.textContent=s[0];
+   li.querySelector("small").textContent=s[1];ol.appendChild(li)});
+  var c=g.querySelector("button");c.textContent=t.c;c.onclick=close;g.addEventListener("click",function(e){if(e.target===g)close()});
+  document.body.appendChild(g);c.focus()}
+ function close(){guideOpen=false;var g=document.getElementById("instGuide");if(g)g.remove()}
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&guideOpen)close()});
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;render()});
+ window.addEventListener("appinstalled",function(){dp=null;render()});
+ new MutationObserver(function(){render();if(guideOpen)guide()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render();
+ window.gamesInstall={render:render,guide:guide};
+})();
+</script>
+<style>.bar .ig-lang{margin-left:auto}.bar .ig-lang+.ig-lang{display:none}.seg button.soonbtn{opacity:.5;font-size:.85em}</style>
+<script>(function(){var lb=document.getElementById("langBtn");if(!lb)return;document.querySelectorAll("[data-home]").forEach(function(h){var bar=h.parentNode;if(!bar||bar.querySelector(".ig-lang"))return;var b=document.createElement("button");b.type="button";b.className="lang ig-lang";b.setAttribute("data-t","langBtn");b.textContent=lb.textContent;b.onclick=function(){lb.click()};bar.appendChild(b)})})();</script>
 </body>
 </html>
