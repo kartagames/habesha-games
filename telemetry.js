@@ -24,6 +24,11 @@
   window.gamesCounting={off:function(){return !!get(OFF,false)},setOff:function(v){set(OFF,!!v);if(v)set(Q,[])}};
   window.addEventListener("online",flush);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)flush()});
+  /* where a shared link came from: only a tag from this fixed list (WhatsApp, Telegram, Viber, text message, Facebook, TikTok, Instagram,
+     a flyer's QR code) is counted, once, with nothing about the person; the tag is then taken out of the address so it isn't passed on */
+  try{var sp=new URLSearchParams(location.search),src=sp.get("s");if(src!==null){sp.delete("s");var qs=sp.toString();
+    history.replaceState(history.state,"",location.pathname+(qs?"?"+qs:"")+location.hash);
+    if(["wa","tg","vb","sms","fb","tt","ig","qr"].indexOf(src)>=0)setTimeout(function(){window.gamesTrack("link",{src:src})},900)}}catch(e){}
   /* one "open" per page per day, so we can count how many days the games are used */
   try{var day=new Date().toISOString().slice(0,10),key="games.opened."+location.pathname;if(get(key,"")!==day){set(key,day);setTimeout(function(){window.gamesTrack("open",{page:location.pathname.replace(/index\.html$/,"").split("/").filter(Boolean).pop()||"home"})},800)}}catch(e){}
   setTimeout(flush,1500);

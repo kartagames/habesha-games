@@ -1,5 +1,5 @@
 // Keeps the games working with no internet after the first visit.
-const CACHE = "hg-v16-2026-12-30";
+const CACHE = "hg-v17-2026-12-30";
 const FILES = ["./", "index.html", "privacy.html", "terms.html", "credits.html", "icon-180.png", "icon-512.png", "icon-192.png", "manifest.webmanifest", "telemetry.js", "analytics-config.js", "cards/", "cards/index.html", "cards/manifest.webmanifest", "cards/icon-180.png", "cards/icon-512.png", "cards/icon-192.png", "dama/", "dama/index.html", "dama/manifest.webmanifest", "dama/icon-180.png", "dama/icon-512.png", "dama/icon-192.png", "tail.js"];
 const clean = r => r && r.redirected ? r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers })) : Promise.resolve(r);
 self.addEventListener("install", e => {
